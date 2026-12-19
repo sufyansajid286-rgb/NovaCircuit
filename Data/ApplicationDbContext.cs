@@ -164,6 +164,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithOne(order => order.Payment)
                 .HasForeignKey<Payment>(payment => payment.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
-        });
+        }
+        );
     }
 }
