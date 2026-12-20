@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using NovaCircuit.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace NovaCircuit.ViewModels;
 
@@ -40,9 +41,10 @@ public class EditProfileViewModel
     [StringLength(30)]
     public string? Gender { get; set; }
 
-    [StringLength(500)]
-    [Display(Name = "Profile Image URL")]
     public string? ProfileImageUrl { get; set; }
+
+    [Display(Name = "Profile Image")]
+    public IFormFile? ProfileImageFile { get; set; }
 }
 
 public class AddressViewModel

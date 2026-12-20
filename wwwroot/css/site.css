@@ -282,3 +282,17 @@ a {
         margin-top: 32px;
     }
 }
+.navbar .nav-link {
+    white-space: nowrap;
+}
+
+.navbar form[role="search"] {
+    min-width: 220px;
+}
+
+@media (max-width: 1199.98px) {
+    .navbar form[role="search"] {
+        min-width: 0;
+        width: 100%;
+    }
+}

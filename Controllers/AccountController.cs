@@ -15,15 +15,18 @@ public class AccountController : Controller
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IWebHostEnvironment _environment;
 
     public AccountController(
-        ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+    ApplicationDbContext context,
+    UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager,
+    IWebHostEnvironment environment)
     {
         _context = context;
         _userManager = userManager;
         _signInManager = signInManager;
+        _environment = environment;
     }
 
     private string UserId =>
@@ -142,7 +145,17 @@ public class AccountController : Controller
         profile.AlternatePhone = model.AlternatePhone;
         profile.DateOfBirth = model.DateOfBirth;
         profile.Gender = model.Gender;
-        profile.ProfileImageUrl = model.ProfileImageUrl;
+        var uploadedImageUrl = await SaveProfileImageAsync(model);
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        if (!string.IsNullOrWhiteSpace(uploadedImageUrl))
+        {
+            profile.ProfileImageUrl = uploadedImageUrl;
+        }
         profile.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -366,6 +379,51 @@ public class AccountController : Controller
         return RedirectToAction(nameof(Profile));
     }
 
+    private async Task<string?> SaveProfileImageAsync(EditProfileViewModel model)
+    {
+        if (model.ProfileImageFile is null ||
+            model.ProfileImageFile.Length == 0)
+        {
+            return null;
+        }
+
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var extension = Path.GetExtension(
+            model.ProfileImageFile.FileName).ToLowerInvariant();
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            ModelState.AddModelError(
+                nameof(model.ProfileImageFile),
+                "Only JPG, PNG, and WEBP images are allowed.");
+
+            return null;
+        }
+
+        if (model.ProfileImageFile.Length > 5 * 1024 * 1024)
+        {
+            ModelState.AddModelError(
+                nameof(model.ProfileImageFile),
+                "Profile image must be 5 MB or smaller.");
+
+            return null;
+        }
+
+        var folder = Path.Combine(
+            _environment.WebRootPath,
+            "images",
+            "profiles");
+
+        Directory.CreateDirectory(folder);
+
+        var fileName = $"{Guid.NewGuid():N}{extension}";
+        var filePath = Path.Combine(folder, fileName);
+
+        await using var stream = new FileStream(filePath, FileMode.Create);
+        await model.ProfileImageFile.CopyToAsync(stream);
+
+        return $"/images/profiles/{fileName}";
+    }
     private async Task ClearDefaultAddressAsync(int? exceptAddressId = null)
     {
         var addresses = await _context.Addresses

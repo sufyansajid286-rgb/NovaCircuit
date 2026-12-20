@@ -1,0 +1,33 @@
+﻿@model NovaCircuit.ViewComponents.NavbarCountsViewModel
+
+<li class="nav-item">
+    <a asp-controller="Cart"
+       asp-action="Index"
+       class="nav-link position-relative">
+        <i class="bi bi-cart3"></i> Cart
+
+        @if (Model.CartCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
+                @Model.CartCount
+                <span class="visually-hidden">items in cart</span>
+            </span>
+        }
+    </a>
+</li>
+
+<li class="nav-item">
+    <a asp-controller="Wishlist"
+       asp-action="Index"
+       class="nav-link position-relative">
+        <i class="bi bi-heart"></i> Wishlist
+
+        @if (Model.WishlistCount > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                @Model.WishlistCount
+                <span class="visually-hidden">items in wishlist</span>
+            </span>
+        }
+    </a>
+</li>

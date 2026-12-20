@@ -53,17 +53,7 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Cart" asp-action="Index">
-                                <i class="bi bi-cart3"></i> Cart
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Wishlist" asp-action="Index">
-                                <i class="bi bi-heart"></i> Wishlist
-                            </a>
-                        </li>
+                        @await Component.InvokeAsync("NavbarCounts")
 
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Orders" asp-action="Index">
@@ -144,7 +134,7 @@
                     </h2>
                     <p class="mb-0">
                         Electronics e-commerce store for mobiles, laptops, TVs,
-                        gaming, smart devices and home appliances.
+                        gaming, smart devices, and home appliances.
                     </p>
                 </div>
 
@@ -183,7 +173,7 @@
                     <p class="mb-0">
                         <i class="bi bi-shield-lock"></i>
                         Guests can browse products. Login is required for cart,
-                        wishlist and ordering.
+                        wishlist, and ordering.
                     </p>
                 </div>
             </div>

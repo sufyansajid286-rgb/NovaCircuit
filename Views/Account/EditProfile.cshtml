@@ -20,7 +20,10 @@
             <div class="auth-card p-4 p-lg-5">
                 <form asp-controller="Account"
                       asp-action="EditProfile"
-                      method="post">
+                      method="post"
+                      enctype="multipart/form-data">
+                    <input asp-for="ProfileImageUrl" type="hidden" />
+
                     <div asp-validation-summary="ModelOnly"
                          class="alert alert-danger"
                          role="alert"></div>
@@ -33,6 +36,24 @@
                              alt="Profile image preview"
                              class="rounded-circle"
                              style="width: 130px; height: 130px; object-fit: cover;" />
+
+                        <div class="mt-3 mx-auto" style="max-width: 420px;">
+                            <label asp-for="ProfileImageFile" class="form-label fw-bold">
+                                <i class="bi bi-image"></i> Choose Profile Image
+                            </label>
+
+                            <input asp-for="ProfileImageFile"
+                                   type="file"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   class="form-control"
+                                   id="profileImageFile" />
+
+                            <span asp-validation-for="ProfileImageFile" class="text-danger small"></span>
+
+                            <p class="text-muted small mt-2 mb-0">
+                                JPG, PNG, or WEBP. Maximum size: 5 MB.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="row g-3">
@@ -92,17 +113,6 @@
                                    class="form-control" />
                             <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
                         </div>
-
-                        <div class="col-md-6">
-                            <label asp-for="ProfileImageUrl" class="form-label fw-bold">
-                                <i class="bi bi-image"></i> Profile Image URL
-                            </label>
-                            <input asp-for="ProfileImageUrl"
-                                   class="form-control"
-                                   id="profileImageUrl"
-                                   placeholder="https://example.com/profile.jpg" />
-                            <span asp-validation-for="ProfileImageUrl" class="text-danger small"></span>
-                        </div>
                     </div>
 
                     <div class="d-flex flex-wrap gap-2 mt-4">
@@ -126,12 +136,14 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const profileImageUrl = document.getElementById("profileImageUrl");
+        const profileImageFile = document.getElementById("profileImageFile");
         const profilePreview = document.getElementById("profilePreview");
 
-        profileImageUrl.addEventListener("input", () => {
-            if (profileImageUrl.value.trim()) {
-                profilePreview.src = profileImageUrl.value.trim();
+        profileImageFile.addEventListener("change", () => {
+            const file = profileImageFile.files[0];
+
+            if (file) {
+                profilePreview.src = URL.createObjectURL(file);
             }
         });
     </script>
