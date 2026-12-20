@@ -16,4 +16,10 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Compile Remove="NovaCircuit.Tests\**\*.cs" />
+		<Content Remove="NovaCircuit.Tests\**\*" />
+		<None Remove="NovaCircuit.Tests\**\*" />
+	</ItemGroup>
+
 </Project>

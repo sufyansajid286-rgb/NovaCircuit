@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="../NovaCircuit.Tests/NovaCircuit.Tests.csproj" Id="799c2b07-ba9f-4195-837a-3612087188de" />
   <Project Path="NovaCircuit.csproj" />
+  <Project Path="NovaCircuit.Tests/NovaCircuit.Tests.csproj" />
 </Solution>
