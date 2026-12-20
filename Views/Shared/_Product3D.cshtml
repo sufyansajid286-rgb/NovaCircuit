@@ -1,0 +1,362 @@
+﻿@model NovaCircuit.Models.Product
+
+@{
+    var viewerId = $"product3d-{Model.Id}";
+    var imageUrl = string.IsNullOrWhiteSpace(Model.ImageUrl)
+        ? "https://placehold.co/1000x750?text=NovaCircuit"
+        : Model.ImageUrl;
+}
+
+<style>
+    .product-3d-wrap {
+        background: radial-gradient(circle at top, rgba(0, 194, 255, 0.22), transparent 42%), linear-gradient(145deg, #07152f, #0b3b82);
+        border-radius: 24px;
+        padding: 28px 18px 22px;
+        color: #ffffff;
+        overflow: hidden;
+    }
+
+    .product-3d-scene {
+        height: 470px;
+        display: grid;
+        place-items: center;
+        perspective: 1200px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+    }
+
+        .product-3d-scene:active {
+            cursor: grabbing;
+        }
+
+    .product-3d-cube {
+        position: relative;
+        width: 340px;
+        height: 340px;
+        transform-style: preserve-3d;
+        transform: rotateX(-10deg) rotateY(-24deg);
+    }
+
+        .product-3d-cube.auto-rotate {
+            animation: productOrbit 16s linear infinite;
+        }
+
+    .product-3d-wrap:hover .product-3d-cube.auto-rotate {
+        animation-play-state: paused;
+    }
+
+    @@keyframes productOrbit {
+        from {
+            transform: rotateX(-10deg) rotateY(0deg);
+        }
+
+        to {
+            transform: rotateX(-10deg) rotateY(360deg);
+        }
+    }
+
+    .product-3d-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        backface-visibility: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow: 0 24px 45px rgba(0, 0, 0, 0.32);
+        background: #ffffff;
+        color: #17233b;
+    }
+
+        .product-3d-face img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+    .face-front {
+        transform: rotateY(0deg) translateZ(170px);
+    }
+
+    .face-right {
+        transform: rotateY(90deg) translateZ(170px);
+    }
+
+    .face-back {
+        transform: rotateY(180deg) translateZ(170px);
+    }
+
+    .face-left {
+        transform: rotateY(-90deg) translateZ(170px);
+    }
+
+    .face-top {
+        transform: rotateX(90deg) translateZ(170px);
+    }
+
+    .face-bottom {
+        transform: rotateX(-90deg) translateZ(170px);
+    }
+
+    .face-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 30px;
+        background: radial-gradient(circle at top right, rgba(0, 194, 255, 0.35), transparent 38%), linear-gradient(145deg, #07152f, #0b3b82);
+        color: #ffffff;
+        text-align: center;
+    }
+
+        .face-content i {
+            font-size: 3rem;
+            color: #00c2ff;
+        }
+
+    .face-label {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        z-index: 2;
+        background: rgba(7, 21, 47, 0.82);
+        color: #ffffff;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-weight: 750;
+        backdrop-filter: blur(8px);
+    }
+
+    .product-3d-shadow {
+        width: 300px;
+        height: 34px;
+        margin: -28px auto 8px;
+        background: radial-gradient(ellipse, rgba(0, 0, 0, 0.45), transparent 68%);
+        filter: blur(4px);
+    }
+
+    .product-3d-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    @@media (max-width: 575.98px) {
+        .product-3d-scene {
+            height: 390px;
+        }
+
+        .product-3d-cube {
+            width: 260px;
+            height: 260px;
+        }
+
+        .face-front {
+            transform: rotateY(0deg) translateZ(130px);
+        }
+
+        .face-right {
+            transform: rotateY(90deg) translateZ(130px);
+        }
+
+        .face-back {
+            transform: rotateY(180deg) translateZ(130px);
+        }
+
+        .face-left {
+            transform: rotateY(-90deg) translateZ(130px);
+        }
+
+        .face-top {
+            transform: rotateX(90deg) translateZ(130px);
+        }
+
+        .face-bottom {
+            transform: rotateX(-90deg) translateZ(130px);
+        }
+    }
+</style>
+
+<div class="product-3d-wrap" id="@viewerId">
+    <div class="d-flex justify-content-between align-items-center gap-2 px-2">
+        <strong>
+            <i class="bi bi-box"></i> 3D Product View
+        </strong>
+        <span class="badge text-bg-light">
+            <i class="bi bi-arrows-move"></i> Drag to rotate
+        </span>
+    </div>
+
+    <div class="product-3d-scene" data-scene>
+        <div class="product-3d-cube auto-rotate" data-cube>
+            <div class="product-3d-face face-front">
+                <img src="@imageUrl" alt="@Model.Name front view" />
+                <span class="face-label">
+                    <i class="bi bi-eye"></i> Front
+                </span>
+            </div>
+
+            <div class="product-3d-face face-right">
+                <img src="@imageUrl"
+                     alt="@Model.Name right view"
+                     style="filter: saturate(1.25) contrast(1.05); transform: scale(1.12);" />
+                <span class="face-label">
+                    <i class="bi bi-tag"></i> Rs. @Model.SellingPrice.ToString("N0")
+                </span>
+            </div>
+
+            <div class="product-3d-face face-back">
+                <div class="face-content">
+                    <i class="bi bi-cpu"></i>
+                    <h3 class="h4 fw-bold mt-3">@Model.Name</h3>
+                    <p class="mb-1">SKU: @Model.Sku</p>
+                    <p class="mb-1">Brand: @(Model.Brand ?? "NovaCircuit")</p>
+                    <p class="mb-0">Category: @Model.Category.Name</p>
+                </div>
+            </div>
+
+            <div class="product-3d-face face-left">
+                <img src="@imageUrl"
+                     alt="@Model.Name left view"
+                     style="filter: brightness(0.92) saturate(1.1); transform: scale(1.08);" />
+                <span class="face-label">
+                    <i class="bi bi-box-seam"></i>
+                    @(Model.IsInStock ? $"{Model.StockQuantity} in stock" : "Out of stock")
+                </span>
+            </div>
+
+            <div class="product-3d-face face-top">
+                <div class="face-content">
+                    <i class="bi bi-lightning-charge"></i>
+                    <h3 class="h3 fw-bold mt-3">NovaCircuit</h3>
+                    <p class="mb-0">Latest gadgets, smarter prices.</p>
+                </div>
+            </div>
+
+            <div class="product-3d-face face-bottom">
+                <div class="face-content">
+                    <i class="bi bi-cash-coin"></i>
+                    <h3 class="h4 fw-bold mt-3">Cash on Delivery</h3>
+                    <p class="mb-0">Order pehle, payment delivery par.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-3d-shadow"></div>
+
+    <div class="product-3d-controls">
+        <button type="button" class="btn btn-light btn-sm fw-bold" data-view="front">
+            <i class="bi bi-eye"></i> Front
+        </button>
+
+        <button type="button" class="btn btn-outline-light btn-sm fw-bold" data-view="right">
+            <i class="bi bi-arrow-right-circle"></i> Right
+        </button>
+
+        <button type="button" class="btn btn-outline-light btn-sm fw-bold" data-view="back">
+            <i class="bi bi-arrow-repeat"></i> Back
+        </button>
+
+        <button type="button" class="btn btn-outline-light btn-sm fw-bold" data-view="left">
+            <i class="bi bi-arrow-left-circle"></i> Left
+        </button>
+
+        <button type="button" class="btn btn-outline-light btn-sm fw-bold" data-view="top">
+            <i class="bi bi-arrow-up-circle"></i> Top
+        </button>
+
+        <button type="button" class="btn btn-outline-light btn-sm fw-bold" data-view="bottom">
+            <i class="bi bi-arrow-down-circle"></i> Bottom
+        </button>
+
+        <button type="button" class="btn btn-warning btn-sm fw-bold" data-view="auto">
+            <i class="bi bi-play-circle"></i> Auto Rotate
+        </button>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const wrap = document.getElementById("@viewerId");
+        if (!wrap) return;
+
+        const scene = wrap.querySelector("[data-scene]");
+        const cube = wrap.querySelector("[data-cube]");
+
+        let rotationX = -10;
+        let rotationY = -24;
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function applyRotation() {
+            cube.classList.remove("auto-rotate");
+            cube.style.transform = `rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+        }
+
+        scene.addEventListener("pointerdown", event => {
+            dragging = true;
+            lastX = event.clientX;
+            lastY = event.clientY;
+            scene.setPointerCapture(event.pointerId);
+        });
+
+        scene.addEventListener("pointermove", event => {
+            if (!dragging) return;
+
+            const deltaX = event.clientX - lastX;
+            const deltaY = event.clientY - lastY;
+
+            rotationY += deltaX * 0.55;
+            rotationX -= deltaY * 0.35;
+            rotationX = Math.max(-90, Math.min(90, rotationX));
+
+            lastX = event.clientX;
+            lastY = event.clientY;
+
+            applyRotation();
+        });
+
+        scene.addEventListener("pointerup", () => dragging = false);
+        scene.addEventListener("pointercancel", () => dragging = false);
+
+        wrap.querySelectorAll("[data-view]").forEach(button => {
+            button.addEventListener("click", () => {
+                const view = button.dataset.view;
+
+                if (view === "auto") {
+                    cube.style.transform = "";
+                    cube.classList.add("auto-rotate");
+                    return;
+                }
+
+                if (view === "top") {
+                    rotationX = -90;
+                    rotationY = 0;
+                } else if (view === "bottom") {
+                    rotationX = 90;
+                    rotationY = 0;
+                } else {
+                    rotationX = -10;
+                    rotationY = {
+                        front: 0,
+                        right: -90,
+                        back: 180,
+                        left: 90
+                    }[view] ?? 0;
+                }
+
+                cube.style.transition = "transform 0.65s ease";
+                applyRotation();
+
+                setTimeout(() => {
+                    cube.style.transition = "";
+                }, 700);
+            });
+        });
+    })();
+</script>

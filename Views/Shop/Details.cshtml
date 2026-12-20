@@ -1,0 +1,329 @@
+﻿@model NovaCircuit.ViewModels.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var product = Model.Product;
+}
+
+<section class="mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house-door"></i> Home
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Shop" asp-action="Index">
+                    <i class="bi bi-shop"></i> Shop
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   asp-route-category="@product.Category.Slug">
+                    @product.Category.Name
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                @product.Name
+            </li>
+        </ol>
+    </nav>
+
+    <div class="auth-card p-4 p-lg-5">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <partial name="_Product3D" model="product" />
+            </div>
+
+            <div class="col-lg-6">
+                <span class="badge text-bg-primary mb-3">
+                    <i class="bi bi-grid"></i> @product.Category.Name
+                </span>
+
+                <h1 class="fw-bold">@product.Name</h1>
+
+                <p class="text-muted">
+                    <i class="bi bi-upc-scan"></i> SKU: @product.Sku
+                    @if (!string.IsNullOrWhiteSpace(product.Brand))
+                    {
+                        <span class="ms-3">
+                            <i class="bi bi-award"></i> Brand: @product.Brand
+                        </span>
+                    }
+                </p>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="text-warning fs-5">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            <i class="bi @(star <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                    </span>
+                    <span class="text-muted">
+                        @Model.AverageRating.ToString("0.0") (@Model.Reviews.Count reviews)
+                    </span>
+                </div>
+
+                <p class="lead">@product.ShortDescription</p>
+
+                <div class="my-4">
+                    <span class="display-6 fw-bold text-primary">
+                        Rs. @product.SellingPrice.ToString("N0")
+                    </span>
+
+                    @if (product.DiscountPrice.HasValue)
+                    {
+                        <span class="fs-5 text-muted text-decoration-line-through ms-2">
+                            Rs. @product.Price.ToString("N0")
+                        </span>
+                    }
+                </div>
+
+                @if (product.IsInStock)
+                {
+                    <p class="text-success fw-bold">
+                        <i class="bi bi-check-circle"></i>
+                        In stock: @product.StockQuantity available
+                    </p>
+                }
+                else
+                {
+                    <p class="text-danger fw-bold">
+                        <i class="bi bi-x-circle"></i> Out of stock
+                    </p>
+                }
+
+                <div class="mt-4">
+                    <label for="quantity" class="form-label fw-bold">Quantity</label>
+                    <input id="quantity"
+                           type="number"
+                           value="1"
+                           min="1"
+                           max="@Math.Max(product.StockQuantity, 1)"
+                           class="form-control mb-3"
+                           style="width: 130px;"
+                           onchange="document.querySelectorAll('.buy-quantity').forEach(input => input.value = this.value)" />
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <form asp-controller="Checkout"
+                              asp-action="BuyNow"
+                              method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="quantity" value="1" class="buy-quantity" />
+
+                            <button type="submit"
+                                    class="btn btn-warning btn-lg fw-bold"
+                                    disabled="@(!product.IsInStock)">
+                                <i class="bi bi-lightning-charge"></i> Buy Now
+                            </button>
+                        </form>
+
+                        <form asp-controller="Cart"
+                              asp-action="Add"
+                              method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="quantity" value="1" class="buy-quantity" />
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg"
+                                    disabled="@(!product.IsInStock)">
+                                <i class="bi bi-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+
+                        <form asp-controller="Wishlist"
+                              asp-action="Add"
+                              method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+
+                            <button type="submit" class="btn btn-outline-danger btn-lg">
+                                <i class="bi bi-heart"></i> Wishlist
+                            </button>
+                        </form>
+                    </div>
+
+                    <p class="text-muted small mt-2 mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        Buy Now direct checkout par le jayega. Guest ko pehle login/register karna hoga.
+                    </p>
+                </div>
+
+                <div class="row g-3 mt-4">
+                    <div class="col-sm-4">
+                        <div class="border rounded-4 p-3 h-100 text-center">
+                            <i class="bi bi-truck fs-3 text-primary"></i>
+                            <strong class="d-block mt-1">Fast Delivery</strong>
+                            <span class="text-muted small">Order tracking available</span>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="border rounded-4 p-3 h-100 text-center">
+                            <i class="bi bi-cash-coin fs-3 text-success"></i>
+                            <strong class="d-block mt-1">Cash on Delivery</strong>
+                            <span class="text-muted small">Payment delivery par</span>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="border rounded-4 p-3 h-100 text-center">
+                            <i class="bi bi-shield-check fs-3 text-primary"></i>
+                            <strong class="d-block mt-1">Secure Order</strong>
+                            <span class="text-muted small">Login required to order</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-5">
+    <div class="auth-card p-4 p-lg-5">
+        <h2 class="fw-bold">
+            <i class="bi bi-card-text"></i> Product Description
+        </h2>
+        <p class="text-muted mb-0">@product.Description</p>
+    </div>
+</section>
+
+<section class="mt-5">
+    <div class="section-heading">
+        <h2><i class="bi bi-star text-warning"></i> Customer Reviews</h2>
+        <p>Sirf delivered order wale customers review de sakte hain.</p>
+    </div>
+
+    @if (Model.CanReview)
+    {
+        <div class="auth-card p-4 mb-4">
+            <h3 class="h5 fw-bold">
+                <i class="bi bi-pencil-square"></i> Write a Review
+            </h3>
+
+            <form asp-controller="Reviews" asp-action="Create" method="post">
+                <input type="hidden" name="productId" value="@product.Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="rating" class="form-label fw-bold">Rating</label>
+                        <select id="rating" name="rating" class="form-select" required>
+                            <option value="5">★★★★★ Excellent</option>
+                            <option value="4">★★★★☆ Very Good</option>
+                            <option value="3">★★★☆☆ Good</option>
+                            <option value="2">★★☆☆☆ Fair</option>
+                            <option value="1">★☆☆☆☆ Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-9">
+                        <label for="title" class="form-label fw-bold">Review Title</label>
+                        <input id="title"
+                               name="title"
+                               class="form-control"
+                               maxlength="120"
+                               required
+                               placeholder="Example: Great product, fast delivery" />
+                    </div>
+
+                    <div class="col-12">
+                        <label for="comment" class="form-label fw-bold">Your Review</label>
+                        <textarea id="comment"
+                                  name="comment"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="1000"
+                                  required
+                                  placeholder="Product quality, price aur delivery experience likho"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    <i class="bi bi-send"></i> Submit Review
+                </button>
+
+                <span class="text-muted small ms-2">
+                    Review admin approval ke baad show hoga.
+                </span>
+            </form>
+        </div>
+    }
+    else if (Model.HasReviewed)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            Tum is product ka review already de chuke ho.
+        </div>
+    }
+    else if (!User.Identity?.IsAuthenticated ?? true)
+    {
+        <div class="alert alert-light border">
+            <i class="bi bi-person-lock"></i>
+            Review dene ke liye pehle login karo aur product ka delivered order hona chahiye.
+        </div>
+    }
+
+    @if (Model.Reviews.Count == 0)
+    {
+        <div class="auth-card p-5 text-center">
+            <i class="bi bi-chat-square-text display-5 text-primary"></i>
+            <h3 class="h5 fw-bold mt-3">No reviews yet</h3>
+            <p class="text-muted mb-0">
+                Is product ka pehla approved review yahan nazar aayega.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var review in Model.Reviews)
+            {
+                <div class="col-md-6">
+                    <div class="auth-card p-4 h-100">
+                        <div class="d-flex justify-content-between gap-3">
+                            <strong>
+                                <i class="bi bi-person-circle"></i>
+                                @(string.IsNullOrWhiteSpace(review.User.FullName)
+                                    ? review.User.Email
+                                    : review.User.FullName)
+                            </strong>
+                            <span class="text-muted small">
+                                @review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+
+                        <div class="text-warning my-2">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <i class="bi @(star <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                            }
+                        </div>
+
+                        <h3 class="h6 fw-bold">@review.Title</h3>
+                        <p class="text-muted mb-0">@review.Comment</p>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.RelatedProducts.Count > 0)
+{
+    <section>
+        <div class="section-heading">
+            <h2><i class="bi bi-collection"></i> Related Products</h2>
+            <p>Usi category ke aur products.</p>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var relatedProduct in Model.RelatedProducts)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <partial name="_ProductCard" model="relatedProduct" />
+                </div>
+            }
+        </div>
+    </section>
+}

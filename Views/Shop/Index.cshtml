@@ -1,0 +1,252 @@
+﻿@model NovaCircuit.ViewModels.ShopViewModel
+
+@{
+    ViewData["Title"] = "Shop";
+
+    string CategoryIcon(string slug) => slug switch
+    {
+        "mobiles" => "bi-phone",
+        "laptops" => "bi-laptop",
+        "tvs" => "bi-tv",
+        "audio" => "bi-headphones",
+        "gaming" => "bi-controller",
+        "home-appliances" => "bi-house-gear",
+        "smart-devices" => "bi-smartwatch",
+        "accessories" => "bi-plug",
+        _ => "bi-lightning-charge"
+    };
+}
+
+<section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary mb-2">
+                <i class="bi bi-shop"></i> NovaCircuit Store
+            </span>
+            <h1 class="fw-bold mb-1">Shop Electronics</h1>
+            <p class="text-muted mb-0">
+                @Model.TotalProducts product(s) found
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <span>for “@Model.Search”</span>
+                }
+            </p>
+        </div>
+
+        <form asp-controller="Shop" asp-action="Index" method="get" class="d-flex gap-2">
+            <input type="hidden" name="search" value="@Model.Search" />
+            <input type="hidden" name="category" value="@Model.Category" />
+            <input type="hidden" name="minPrice" value="@Model.MinPrice" />
+            <input type="hidden" name="maxPrice" value="@Model.MaxPrice" />
+            <input type="hidden" name="inStockOnly" value="@Model.InStockOnly.ToString().ToLower()" />
+
+            <label for="sort" class="col-form-label fw-bold">
+                <i class="bi bi-sort-down"></i> Sort
+            </label>
+
+            <select id="sort"
+                    name="sort"
+                    class="form-select"
+                    onchange="this.form.submit()">
+                <option value="featured" selected="@(Model.Sort == "featured")">Featured</option>
+                <option value="newest" selected="@(Model.Sort == "newest")">Newest</option>
+                <option value="price-low" selected="@(Model.Sort == "price-low")">Price: Low to High</option>
+                <option value="price-high" selected="@(Model.Sort == "price-high")">Price: High to Low</option>
+                <option value="name" selected="@(Model.Sort == "name")">Name A-Z</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="auth-card p-4">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="bi bi-funnel"></i> Filters
+                </h2>
+
+                <form asp-controller="Shop" asp-action="Index" method="get">
+                    <input type="hidden" name="sort" value="@Model.Sort" />
+
+                    <div class="mb-3">
+                        <label for="search" class="form-label fw-bold">
+                            <i class="bi bi-search"></i> Search
+                        </label>
+                        <input id="search"
+                               name="search"
+                               value="@Model.Search"
+                               class="form-control"
+                               placeholder="Mobile, laptop, TV..." />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-grid"></i> Category
+                        </label>
+
+                        <div class="list-group">
+                            <a asp-controller="Shop"
+                               asp-action="Index"
+                               asp-route-search="@Model.Search"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-minPrice="@Model.MinPrice"
+                               asp-route-maxPrice="@Model.MaxPrice"
+                               asp-route-inStockOnly="@Model.InStockOnly"
+                               class="list-group-item list-group-item-action @(string.IsNullOrWhiteSpace(Model.Category) ? "active" : "")">
+                                <i class="bi bi-lightning-charge"></i> All Categories
+                            </a>
+
+                            @foreach (var category in Model.Categories)
+                            {
+                                <a asp-controller="Shop"
+                                   asp-action="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-category="@category.Slug"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-minPrice="@Model.MinPrice"
+                                   asp-route-maxPrice="@Model.MaxPrice"
+                                   asp-route-inStockOnly="@Model.InStockOnly"
+                                   class="list-group-item list-group-item-action @(Model.Category == category.Slug ? "active" : "")">
+                                    <i class="bi @CategoryIcon(category.Slug)"></i> @category.Name
+                                </a>
+                            }
+                        </div>
+
+                        <input type="hidden" name="category" value="@Model.Category" />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="minPrice" class="form-label fw-bold">Min Price</label>
+                            <input id="minPrice"
+                                   name="minPrice"
+                                   type="number"
+                                   min="0"
+                                   step="100"
+                                   value="@Model.MinPrice"
+                                   class="form-control"
+                                   placeholder="0" />
+                        </div>
+
+                        <div class="col-6">
+                            <label for="maxPrice" class="form-label fw-bold">Max Price</label>
+                            <input id="maxPrice"
+                                   name="maxPrice"
+                                   type="number"
+                                   min="0"
+                                   step="100"
+                                   value="@Model.MaxPrice"
+                                   class="form-control"
+                                   placeholder="300000" />
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input id="inStockOnly"
+                               name="inStockOnly"
+                               type="checkbox"
+                               value="true"
+                               checked="@Model.InStockOnly"
+                               class="form-check-input" />
+                        <label for="inStockOnly" class="form-check-label fw-bold">
+                            <i class="bi bi-check-circle"></i> In stock only
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-funnel"></i> Apply Filters
+                    </button>
+
+                    <a asp-controller="Shop"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-counterclockwise"></i> Clear Filters
+                    </a>
+                </form>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            @if (Model.Products.Count == 0)
+            {
+                <div class="auth-card p-5 text-center">
+                    <i class="bi bi-search display-4 text-primary"></i>
+                    <h2 class="h4 fw-bold mt-3">No products found</h2>
+                    <p class="text-muted">
+                        Search ya filters change karke dobara try karo.
+                    </p>
+                    <a asp-controller="Shop"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        <i class="bi bi-shop"></i> View All Products
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col-sm-6 col-xl-4">
+                            <partial name="_ProductCard" model="product" />
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Shop pages">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-controller="Shop"
+                                   asp-action="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-category="@Model.Category"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-minPrice="@Model.MinPrice"
+                                   asp-route-maxPrice="@Model.MaxPrice"
+                                   asp-route-inStockOnly="@Model.InStockOnly"
+                                   asp-route-page="@(Model.Page - 1)">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                            {
+                                <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-controller="Shop"
+                                       asp-action="Index"
+                                       asp-route-search="@Model.Search"
+                                       asp-route-category="@Model.Category"
+                                       asp-route-sort="@Model.Sort"
+                                       asp-route-minPrice="@Model.MinPrice"
+                                       asp-route-maxPrice="@Model.MaxPrice"
+                                       asp-route-inStockOnly="@Model.InStockOnly"
+                                       asp-route-page="@pageNumber">
+                                        @pageNumber
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-controller="Shop"
+                                   asp-action="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-category="@Model.Category"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-minPrice="@Model.MinPrice"
+                                   asp-route-maxPrice="@Model.MaxPrice"
+                                   asp-route-inStockOnly="@Model.InStockOnly"
+                                   asp-route-page="@(Model.Page + 1)">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</section>
