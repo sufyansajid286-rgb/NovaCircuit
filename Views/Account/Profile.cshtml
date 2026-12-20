@@ -1,0 +1,241 @@
+﻿@model NovaCircuit.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-primary mb-2">
+            <i class="bi bi-person-circle"></i> Customer Account
+        </span>
+        <h1 class="fw-bold mb-1">My Profile</h1>
+        <p class="text-muted mb-0">
+            Manage your personal information and delivery addresses.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="auth-card p-4 text-center h-100">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfileImageUrl))
+                {
+                    <img src="@Model.ProfileImageUrl"
+                         alt="@Model.FullName"
+                         class="rounded-circle mx-auto"
+                         style="width: 130px; height: 130px; object-fit: cover;" />
+                }
+                else
+                {
+                    <span class="rounded-circle bg-primary text-white d-grid place-items-center mx-auto fw-bold"
+                          style="width: 130px; height: 130px; font-size: 3rem;">
+                        @(string.IsNullOrWhiteSpace(Model.FullName)
+                            ? "U"
+                            : Model.FullName[..1].ToUpperInvariant())
+                    </span>
+                }
+
+                <h2 class="h4 fw-bold mt-3 mb-1">@Model.FullName</h2>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-envelope"></i> @Model.Email
+                </p>
+                <p class="text-muted">
+                    <i class="bi bi-calendar-check"></i>
+                    Member since @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                </p>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-6">
+                        <div class="border rounded-4 p-3">
+                            <i class="bi bi-bag-check fs-3 text-primary"></i>
+                            <strong class="d-block fs-4">@Model.OrderCount</strong>
+                            <span class="text-muted small">Orders</span>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="border rounded-4 p-3">
+                            <i class="bi bi-heart fs-3 text-danger"></i>
+                            <strong class="d-block fs-4">@Model.WishlistCount</strong>
+                            <span class="text-muted small">Wishlist</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <a asp-controller="Account"
+                       asp-action="EditProfile"
+                       class="btn btn-primary">
+                        <i class="bi bi-pencil-square"></i> Edit Profile
+                    </a>
+
+                    <a asp-controller="Account"
+                       asp-action="ChangePassword"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-key"></i> Change Password
+                    </a>
+
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-box-seam"></i> My Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="auth-card p-4 mb-4">
+                <h2 class="h5 fw-bold mb-4">
+                    <i class="bi bi-person-vcard text-primary"></i> Personal Information
+                </h2>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <span class="text-muted small">Full Name</span>
+                        <strong class="d-block">@Model.FullName</strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="text-muted small">Email Address</span>
+                        <strong class="d-block">@Model.Email</strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="text-muted small">Phone Number</span>
+                        <strong class="d-block">
+                            @(string.IsNullOrWhiteSpace(Model.PhoneNumber)
+                                ? "Not provided"
+                                : Model.PhoneNumber)
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="text-muted small">Alternate Phone</span>
+                        <strong class="d-block">
+                            @(string.IsNullOrWhiteSpace(Model.AlternatePhone)
+                                ? "Not provided"
+                                : Model.AlternatePhone)
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="text-muted small">Date of Birth</span>
+                        <strong class="d-block">
+                            @(Model.DateOfBirth.HasValue
+                                ? Model.DateOfBirth.Value.ToString("dd MMM yyyy")
+                                : "Not provided")
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="text-muted small">Gender</span>
+                        <strong class="d-block">
+                            @(string.IsNullOrWhiteSpace(Model.Gender)
+                                ? "Not provided"
+                                : Model.Gender)
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-geo-alt text-primary"></i> Saved Addresses
+                    </h2>
+
+                    <a asp-controller="Account"
+                       asp-action="CreateAddress"
+                       class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add Address
+                    </a>
+                </div>
+
+                @if (Model.Addresses.Count == 0)
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-geo-alt display-5 text-muted"></i>
+                        <h3 class="h6 fw-bold mt-3">No saved addresses</h3>
+                        <p class="text-muted mb-0">
+                            Add a delivery address for faster checkout.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var address in Model.Addresses)
+                        {
+                            <div class="col-md-6">
+                                <div class="border rounded-4 p-4 h-100">
+                                    <div class="d-flex justify-content-between gap-2">
+                                        <strong>
+                                            <i class="bi bi-person"></i> @address.FullName
+                                        </strong>
+
+                                        @if (address.IsDefault)
+                                        {
+                                            <span class="badge text-bg-success">
+                                                <i class="bi bi-check-circle"></i> Default
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <p class="text-muted mt-3 mb-1">
+                                        <i class="bi bi-telephone"></i> @address.Phone
+                                    </p>
+                                    <p class="text-muted mb-3">
+                                        <i class="bi bi-house"></i>
+                                        @address.AddressLine1
+                                        @if (!string.IsNullOrWhiteSpace(address.AddressLine2))
+                                        {
+                                            <span>, @address.AddressLine2</span>
+                                        }
+                                        <br />
+                                        @address.City, @address.Province
+                                        @if (!string.IsNullOrWhiteSpace(address.PostalCode))
+                                        {
+                                            <span> @address.PostalCode</span>
+                                        }
+                                    </p>
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-controller="Account"
+                                           asp-action="EditAddress"
+                                           asp-route-id="@address.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+
+                                        @if (!address.IsDefault)
+                                        {
+                                            <form asp-controller="Account"
+                                                  asp-action="SetDefaultAddress"
+                                                  asp-route-id="@address.Id"
+                                                  method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-check-circle"></i> Set Default
+                                                </button>
+                                            </form>
+                                        }
+
+                                        <form asp-controller="Account"
+                                              asp-action="DeleteAddress"
+                                              asp-route-id="@address.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this address?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

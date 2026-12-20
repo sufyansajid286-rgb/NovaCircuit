@@ -1,0 +1,138 @@
+﻿@model NovaCircuit.ViewModels.EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<section class="mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <span class="badge text-bg-primary mb-2">
+                    <i class="bi bi-pencil-square"></i> Customer Account
+                </span>
+                <h1 class="fw-bold mb-1">Edit Profile</h1>
+                <p class="text-muted mb-0">
+                    Update your personal and contact information.
+                </p>
+            </div>
+
+            <div class="auth-card p-4 p-lg-5">
+                <form asp-controller="Account"
+                      asp-action="EditProfile"
+                      method="post">
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger"
+                         role="alert"></div>
+
+                    <div class="text-center mb-4">
+                        <img id="profilePreview"
+                             src="@(string.IsNullOrWhiteSpace(Model.ProfileImageUrl)
+                                 ? "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80"
+                                 : Model.ProfileImageUrl)"
+                             alt="Profile image preview"
+                             class="rounded-circle"
+                             style="width: 130px; height: 130px; object-fit: cover;" />
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label fw-bold">
+                                <i class="bi bi-person"></i> Full Name
+                            </label>
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   autocomplete="name"
+                                   placeholder="Enter full name" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Gender" class="form-label fw-bold">
+                                Gender
+                            </label>
+                            <select asp-for="Gender" class="form-select">
+                                <option value="">Select gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                                <option>Prefer not to say</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label fw-bold">
+                                <i class="bi bi-telephone"></i> Phone Number
+                            </label>
+                            <input asp-for="PhoneNumber"
+                                   class="form-control"
+                                   autocomplete="tel"
+                                   placeholder="03xx-xxxxxxx" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="AlternatePhone" class="form-label fw-bold">
+                                <i class="bi bi-phone"></i> Alternate Phone
+                            </label>
+                            <input asp-for="AlternatePhone"
+                                   class="form-control"
+                                   autocomplete="tel"
+                                   placeholder="Optional" />
+                            <span asp-validation-for="AlternatePhone" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="DateOfBirth" class="form-label fw-bold">
+                                <i class="bi bi-calendar"></i> Date of Birth
+                            </label>
+                            <input asp-for="DateOfBirth"
+                                   type="date"
+                                   class="form-control" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ProfileImageUrl" class="form-label fw-bold">
+                                <i class="bi bi-image"></i> Profile Image URL
+                            </label>
+                            <input asp-for="ProfileImageUrl"
+                                   class="form-control"
+                                   id="profileImageUrl"
+                                   placeholder="https://example.com/profile.jpg" />
+                            <span asp-validation-for="ProfileImageUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-save"></i> Save Profile
+                        </button>
+
+                        <a asp-controller="Account"
+                           asp-action="Profile"
+                           class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Back to Profile
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const profileImageUrl = document.getElementById("profileImageUrl");
+        const profilePreview = document.getElementById("profilePreview");
+
+        profileImageUrl.addEventListener("input", () => {
+            if (profileImageUrl.value.trim()) {
+                profilePreview.src = profileImageUrl.value.trim();
+            }
+        });
+    </script>
+}
