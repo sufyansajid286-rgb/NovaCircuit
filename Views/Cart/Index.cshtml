@@ -1,0 +1,197 @@
+﻿@model NovaCircuit.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Cart";
+}
+
+<section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary mb-2">
+                <i class="bi bi-cart3"></i> Shopping Cart
+            </span>
+            <h1 class="fw-bold mb-1">Your Cart</h1>
+            <p class="text-muted mb-0">
+                @Model.TotalQuantity item(s) in your cart
+            </p>
+        </div>
+
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-shop"></i> Continue Shopping
+        </a>
+    </div>
+
+    @if (Model.Cart.Items.Count == 0)
+    {
+        <div class="auth-card p-5 text-center">
+            <i class="bi bi-cart-x display-3 text-primary"></i>
+            <h2 class="h4 fw-bold mt-3">Your cart is empty</h2>
+            <p class="text-muted">
+                Shop se apni pasand ke electronics cart mein add karo.
+            </p>
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-primary btn-lg">
+                <i class="bi bi-bag"></i> Start Shopping
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="auth-card p-3 p-lg-4">
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <div class="row g-3 align-items-center py-3 border-bottom">
+                            <div class="col-4 col-md-2">
+                                <a asp-controller="Shop"
+                                   asp-action="Details"
+                                   asp-route-slug="@item.Product.Slug">
+                                    <img src="@item.Product.ImageUrl"
+                                         alt="@item.Product.Name"
+                                         class="img-fluid rounded-4"
+                                         style="height: 105px; width: 100%; object-fit: cover;" />
+                                </a>
+                            </div>
+
+                            <div class="col-8 col-md-4">
+                                <span class="badge text-bg-primary mb-2">
+                                    @item.Product.Category.Name
+                                </span>
+
+                                <h2 class="h6 fw-bold mb-1">
+                                    <a asp-controller="Shop"
+                                       asp-action="Details"
+                                       asp-route-slug="@item.Product.Slug"
+                                       class="text-dark text-decoration-none">
+                                        @item.Product.Name
+                                    </a>
+                                </h2>
+
+                                <p class="text-muted small mb-1">
+                                    SKU: @item.Product.Sku
+                                </p>
+
+                                <p class="mb-0">
+                                    Rs. @item.UnitPrice.ToString("N0") each
+                                </p>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <form asp-controller="Cart"
+                                      asp-action="Update"
+                                      method="post"
+                                      class="d-flex gap-2 align-items-end">
+                                    <input type="hidden" name="cartItemId" value="@item.Id" />
+
+                                    <div>
+                                        <label class="form-label small fw-bold">Quantity</label>
+                                        <input name="quantity"
+                                               type="number"
+                                               value="@item.Quantity"
+                                               min="0"
+                                               max="@item.Product.StockQuantity"
+                                               class="form-control"
+                                               style="width: 95px;" />
+                                    </div>
+
+                                    <button type="submit"
+                                            class="btn btn-outline-primary"
+                                            title="Update quantity">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+
+                                <p class="text-muted small mt-2 mb-0">
+                                    Stock: @item.Product.StockQuantity
+                                </p>
+                            </div>
+
+                            <div class="col-6 col-md-3 text-md-end">
+                                <p class="fs-5 fw-bold text-primary mb-2">
+                                    Rs. @item.LineTotal.ToString("N0")
+                                </p>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Remove"
+                                      method="post">
+                                    <input type="hidden" name="cartItemId" value="@item.Id" />
+
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+
+                    <form asp-controller="Cart"
+                          asp-action="Clear"
+                          method="post"
+                          class="mt-4">
+                        <button type="submit" class="btn btn-outline-secondary">
+                            <i class="bi bi-cart-x"></i> Clear Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="auth-card p-4">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-receipt"></i> Order Summary
+                    </h2>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <strong>Rs. @Model.Subtotal.ToString("N0")</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Delivery Fee</span>
+                        <strong>
+                            @(Model.DeliveryFee == 0
+                                ? "FREE"
+                                : $"Rs. {Model.DeliveryFee:N0}")
+                        </strong>
+                    </div>
+
+                    @if (Model.Subtotal < 10000)
+                    {
+                        <div class="alert alert-info small mt-3">
+                            <i class="bi bi-truck"></i>
+                            Add Rs. @((10000 - Model.Subtotal).ToString("N0")) more
+                            to get free delivery.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success small mt-3">
+                            <i class="bi bi-check-circle"></i>
+                            Your delivery is free.
+                        </div>
+                    }
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between fs-5 mb-4">
+                        <span class="fw-bold">Total</span>
+                        <span class="fw-bold text-primary">
+                            Rs. @Model.Total.ToString("N0")
+                        </span>
+                    </div>
+
+                    <a asp-controller="Checkout"
+                       asp-action="Index"
+                       class="btn btn-warning btn-lg w-100 fw-bold">
+                        <i class="bi bi-lightning-charge"></i> Proceed to Checkout
+                    </a>
+
+                    <p class="text-muted small text-center mt-3 mb-0">
+                        <i class="bi bi-cash-coin"></i>
+                        Cash on Delivery available
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+</section>
