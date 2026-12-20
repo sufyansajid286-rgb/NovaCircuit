@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NovaCircuit.Data;
 using NovaCircuit.Models;
+using NovaCircuit.Services;
 using NovaCircuit.ViewModels;
 
 namespace NovaCircuit.Controllers;
@@ -17,14 +18,18 @@ public class AdminController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _environment;
 
+    private readonly NotificationService _notificationService;
+
     public AdminController(
-        ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment)
+    ApplicationDbContext context,
+    UserManager<ApplicationUser> userManager,
+    IWebHostEnvironment environment,
+    NotificationService notificationService)
     {
         _context = context;
         _userManager = userManager;
         _environment = environment;
+        _notificationService = notificationService;
     }
 
     public async Task<IActionResult> Index()
@@ -502,6 +507,14 @@ public class AdminController : Controller
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+            await _notificationService.NotifyUserAsync(
+    order.UserId,
+    status == OrderStatus.Cancelled
+        ? NotificationType.OrderCancelled
+        : NotificationType.OrderStatusChanged,
+    "Order Status Updated",
+    $"Your order {order.OrderNumber} status is now {status}.",
+    $"/Orders/Details/{order.Id}");
 
             TempData["Success"] =
                 $"Order {order.OrderNumber} status updated to {status}.";
@@ -609,6 +622,18 @@ public class AdminController : Controller
         review.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        var productName = await _context.Products
+    .Where(product => product.Id == review.ProductId)
+    .Select(product => product.Name)
+    .FirstOrDefaultAsync() ?? "your product";
+
+        await _notificationService.NotifyUserAsync(
+            review.UserId,
+            NotificationType.ReviewApproved,
+            "Review Approved",
+            $"Your review for {productName} has been approved and is now visible.",
+            "/Notifications");
 
         TempData["Success"] = "Review approved successfully.";
         return RedirectToAction(nameof(Reviews));

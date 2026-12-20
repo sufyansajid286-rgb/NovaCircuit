@@ -1,0 +1,94 @@
+﻿@model List<NovaCircuit.Models.Notification>
+
+@using NovaCircuit.Models
+
+@{
+    ViewData["Title"] = "Notifications";
+
+    string NotificationIcon(NotificationType type) => type switch
+    {
+        NotificationType.OrderPlaced => "bi-bag-check",
+        NotificationType.OrderStatusChanged => "bi-truck",
+        NotificationType.OrderCancelled => "bi-x-circle",
+        NotificationType.ReviewApproved => "bi-star",
+        NotificationType.LowStock => "bi-exclamation-triangle",
+        _ => "bi-bell"
+    };
+}
+
+<section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary mb-2">
+                <i class="bi bi-bell"></i> Account Updates
+            </span>
+            <h1 class="fw-bold mb-1">Notifications</h1>
+            <p class="text-muted mb-0">
+                Order, review, and account updates will appear here.
+            </p>
+        </div>
+
+        @if (Model.Any(notification => !notification.IsRead))
+        {
+            <form asp-controller="Notifications"
+                  asp-action="MarkAllRead"
+                  method="post">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-check2-all"></i> Mark All as Read
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="auth-card p-5 text-center">
+            <i class="bi bi-bell display-3 text-primary"></i>
+            <h2 class="h4 fw-bold mt-3">No notifications yet</h2>
+            <p class="text-muted mb-0">
+                New order and account updates will appear here.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var notification in Model)
+            {
+                <div class="col-12">
+                    <a asp-controller="Notifications"
+                       asp-action="Open"
+                       asp-route-id="@notification.Id"
+                       class="text-decoration-none text-dark">
+                        <div class="auth-card p-4 @(notification.IsRead ? "" : "border border-primary")">
+                            <div class="d-flex gap-3">
+                                <span class="rounded-circle @(notification.IsRead ? "bg-light text-muted" : "bg-primary text-white") d-grid place-items-center flex-shrink-0"
+                                      style="width: 52px; height: 52px; font-size: 1.35rem;">
+                                    <i class="bi @NotificationIcon(notification.Type)"></i>
+                                </span>
+
+                                <div class="flex-grow-1">
+                                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                                        <strong>@notification.Title</strong>
+
+                                        @if (!notification.IsRead)
+                                        {
+                                            <span class="badge text-bg-primary">New</span>
+                                        }
+                                    </div>
+
+                                    <p class="text-muted mb-1">@notification.Message</p>
+
+                                    <span class="text-muted small">
+                                        <i class="bi bi-clock"></i>
+                                        @notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaCircuit.Data;
 using NovaCircuit.Models;
+using NovaCircuit.Services;
 using NovaCircuit.ViewModels;
 
 namespace NovaCircuit.Controllers;
@@ -14,13 +15,16 @@ public class CheckoutController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly NotificationService _notificationService;
 
     public CheckoutController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        NotificationService notificationService)
     {
         _context = context;
         _userManager = userManager;
+        _notificationService = notificationService;
     }
 
     private string UserId =>
@@ -244,6 +248,19 @@ public class CheckoutController : Controller
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
+            await _notificationService.NotifyAdminsAsync(
+                NotificationType.OrderPlaced,
+                "New Order Placed",
+                $"Order {order.OrderNumber} was placed by {order.CustomerName}. Total: Rs. {order.TotalAmount:N0}.",
+                $"/Orders/Details/{order.Id}");
+
+            await _notificationService.NotifyUserAsync(
+                order.UserId,
+                NotificationType.OrderPlaced,
+                "Order Placed Successfully",
+                $"Your order {order.OrderNumber} has been placed. Total payable: Rs. {order.TotalAmount:N0}.",
+                $"/Orders/Details/{order.Id}");
 
             TempData["Success"] =
                 $"Order {order.OrderNumber} placed successfully. Pay cash on delivery.";

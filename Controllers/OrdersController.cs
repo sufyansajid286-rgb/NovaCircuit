@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaCircuit.Data;
 using NovaCircuit.Models;
+using NovaCircuit.Services;
 
 namespace NovaCircuit.Controllers;
 
@@ -11,10 +12,14 @@ namespace NovaCircuit.Controllers;
 public class OrdersController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly NotificationService _notificationService;
 
-    public OrdersController(ApplicationDbContext context)
+    public OrdersController(
+        ApplicationDbContext context,
+        NotificationService notificationService)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     private string UserId =>
@@ -116,6 +121,19 @@ public class OrdersController : Controller
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
+            await _notificationService.NotifyAdminsAsync(
+                NotificationType.OrderCancelled,
+                "Order Cancelled",
+                $"Order {order.OrderNumber} was cancelled by {order.CustomerName}.",
+                $"/Orders/Details/{order.Id}");
+
+            await _notificationService.NotifyUserAsync(
+                order.UserId,
+                NotificationType.OrderCancelled,
+                "Order Cancelled",
+                $"Your order {order.OrderNumber} has been cancelled and stock has been restored.",
+                $"/Orders/Details/{order.Id}");
 
             TempData["Success"] =
                 $"Order {order.OrderNumber} has been cancelled and stock has been restored.";

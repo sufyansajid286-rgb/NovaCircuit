@@ -31,10 +31,16 @@ public class NavbarCountsViewComponent : ViewComponent
         var wishlistCount = await _context.WishlistItems
             .CountAsync(item => item.UserId == userId);
 
+        var notificationCount = await _context.Notifications
+            .CountAsync(notification =>
+                notification.UserId == userId &&
+                !notification.IsRead);
+
         var model = new NavbarCountsViewModel
         {
             CartCount = cartCount,
-            WishlistCount = wishlistCount
+            WishlistCount = wishlistCount,
+            NotificationCount = notificationCount
         };
 
         return View(model);
@@ -45,4 +51,5 @@ public class NavbarCountsViewModel
 {
     public int CartCount { get; set; }
     public int WishlistCount { get; set; }
+    public int NotificationCount { get; set; }
 }
