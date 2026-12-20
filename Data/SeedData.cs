@@ -6,6 +6,26 @@ namespace NovaCircuit.Data;
 
 public static class SeedData
 {
+    private static readonly Dictionary<string, string> ProductImages = new()
+    {
+        ["NC-MOB-001"] = "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-MOB-002"] = "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-LAP-001"] = "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-LAP-002"] = "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-TV-001"] = "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-TV-002"] = "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-AUD-001"] = "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-AUD-002"] = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-GAM-001"] = "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-GAM-002"] = "https://images.unsplash.com/photo-1599669454699-248893623440?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-HOM-001"] = "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-HOM-002"] = "https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-SMT-001"] = "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-SMT-002"] = "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-ACC-001"] = "https://images.unsplash.com/photo-1587749091230-fb8a034d695f?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-ACC-002"] = "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&h=600&q=80"
+    };
+
     public static async Task InitializeAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -94,6 +114,7 @@ public static class SeedData
     {
         if (await context.Categories.AnyAsync())
         {
+            await UpdateProductImagesAsync(context);
             return;
         }
 
@@ -138,6 +159,33 @@ public static class SeedData
         await context.SaveChangesAsync();
     }
 
+    private static async Task UpdateProductImagesAsync(
+        ApplicationDbContext context)
+    {
+        var products = await context.Products
+            .Where(product => ProductImages.Keys.Contains(product.Sku))
+            .ToListAsync();
+
+        var changed = false;
+
+        foreach (var product in products)
+        {
+            var imageUrl = ProductImages[product.Sku];
+
+            if (product.ImageUrl != imageUrl)
+            {
+                product.ImageUrl = imageUrl;
+                product.UpdatedAt = DateTime.UtcNow;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            await context.SaveChangesAsync();
+        }
+    }
+
     private static Product Product(
         Category category,
         string sku,
@@ -162,7 +210,7 @@ public static class SeedData
             Price = price,
             DiscountPrice = discountPrice,
             StockQuantity = stock,
-            ImageUrl = $"https://placehold.co/800x600?text={Uri.EscapeDataString(name)}",
+            ImageUrl = ProductImages[sku],
             IsActive = true,
             IsFeatured = featured,
             CreatedAt = DateTime.UtcNow,
