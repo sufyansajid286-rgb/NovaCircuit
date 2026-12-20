@@ -1,0 +1,144 @@
+﻿@page
+@model NovaCircuit.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section class="mt-4">
+    <div class="auth-card overflow-hidden">
+        <div class="row g-0">
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="h-100 position-relative">
+                    <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1000&h=1100&q=80"
+                         alt="NovaCircuit gaming electronics"
+                         class="w-100 h-100"
+                         style="object-fit: cover; min-height: 640px;" />
+
+                    <div class="position-absolute bottom-0 start-0 end-0 p-4 text-white"
+                         style="background: linear-gradient(transparent, rgba(7,21,47,.92));">
+                        <h2 class="fw-bold">
+                            <i class="bi bi-cpu"></i> Welcome Back
+                        </h2>
+                        <p class="mb-0">
+                            Login to access your cart, wishlist, orders and checkout.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="p-4 p-lg-5">
+                    <span class="badge text-bg-primary mb-3">
+                        <i class="bi bi-box-arrow-in-right"></i> Customer Login
+                    </span>
+
+                    <h1 class="fw-bold">Login</h1>
+                    <p class="text-muted">
+                        Use your NovaCircuit account to continue shopping.
+                    </p>
+
+                    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label fw-bold">
+                                <i class="bi bi-envelope"></i> Email
+                            </label>
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   autocomplete="email"
+                                   placeholder="name@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Password" class="form-label fw-bold">
+                                <i class="bi bi-lock"></i> Password
+                            </label>
+
+                            <div class="input-group">
+                                <input asp-for="Input.Password"
+                                       id="loginPassword"
+                                       class="form-control"
+                                       autocomplete="current-password"
+                                       placeholder="Enter your password" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary password-toggle"
+                                        data-target="loginPassword"
+                                        aria-label="Show password"
+                                        title="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="Input.RememberMe" class="form-check-input" />
+                                <label asp-for="Input.RememberMe" class="form-check-label fw-bold">
+                                    Remember me
+                                </label>
+                            </div>
+
+                            <a asp-page="./ForgotPassword" class="text-decoration-none">
+                                Forgot password?
+                            </a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                    </form>
+
+                    <div class="row g-3 mt-4 text-center">
+                        <div class="col-4">
+                            <i class="bi bi-cart3 fs-4 text-primary"></i>
+                            <strong class="d-block small mt-1">Cart</strong>
+                        </div>
+                        <div class="col-4">
+                            <i class="bi bi-heart fs-4 text-danger"></i>
+                            <strong class="d-block small mt-1">Wishlist</strong>
+                        </div>
+                        <div class="col-4">
+                            <i class="bi bi-box-seam fs-4 text-primary"></i>
+                            <strong class="d-block small mt-1">Orders</strong>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-muted mt-4 mb-0">
+                        New to NovaCircuit?
+                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">
+                            Create account
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.querySelectorAll(".password-toggle").forEach(button => {
+            button.addEventListener("click", () => {
+                const input = document.getElementById(button.dataset.target);
+                const icon = button.querySelector("i");
+                const showPassword = input.type === "password";
+
+                input.type = showPassword ? "text" : "password";
+                icon.className = showPassword ? "bi bi-eye-slash" : "bi bi-eye";
+                button.title = showPassword ? "Hide password" : "Show password";
+                button.setAttribute("aria-label", button.title);
+            });
+        });
+    </script>
+}

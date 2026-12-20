@@ -1,0 +1,169 @@
+﻿@page
+@model NovaCircuit.Areas.Identity.Pages.Account.RegisterModel
+
+@{
+    ViewData["Title"] = "Register";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section class="mt-4">
+    <div class="auth-card overflow-hidden">
+        <div class="row g-0">
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="h-100 position-relative">
+                    <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1000&h=1200&q=80"
+                         alt="NovaCircuit electronics"
+                         class="w-100 h-100"
+                         style="object-fit: cover; min-height: 720px;" />
+
+                    <div class="position-absolute bottom-0 start-0 end-0 p-4 text-white"
+                         style="background: linear-gradient(transparent, rgba(7,21,47,.92));">
+                        <h2 class="fw-bold">
+                            <i class="bi bi-cpu"></i> NovaCircuit
+                        </h2>
+                        <p class="mb-0">
+                            Create your account to use cart, wishlist, Buy Now and order tracking.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="p-4 p-lg-5">
+                    <span class="badge text-bg-primary mb-3">
+                        <i class="bi bi-person-plus"></i> New Customer
+                    </span>
+
+                    <h1 class="fw-bold">Create Account</h1>
+                    <p class="text-muted">
+                        Register once and shop electronics with Cash on Delivery.
+                    </p>
+
+                    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.FullName" class="form-label fw-bold">
+                                <i class="bi bi-person"></i> Full Name
+                            </label>
+                            <input asp-for="Input.FullName"
+                                   class="form-control"
+                                   autocomplete="name"
+                                   placeholder="Enter your full name" />
+                            <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label fw-bold">
+                                <i class="bi bi-envelope"></i> Email
+                            </label>
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   autocomplete="email"
+                                   placeholder="name@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.PhoneNumber" class="form-label fw-bold">
+                                <i class="bi bi-telephone"></i> Phone Number
+                            </label>
+                            <input asp-for="Input.PhoneNumber"
+                                   class="form-control"
+                                   autocomplete="tel"
+                                   placeholder="03xx-xxxxxxx" />
+                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Input.Password" class="form-label fw-bold">
+                                    <i class="bi bi-lock"></i> Password
+                                </label>
+
+                                <div class="input-group">
+                                    <input asp-for="Input.Password"
+                                           id="registerPassword"
+                                           class="form-control"
+                                           autocomplete="new-password"
+                                           placeholder="Minimum 8 characters" />
+
+                                    <button type="button"
+                                            class="btn btn-outline-secondary password-toggle"
+                                            data-target="registerPassword"
+                                            aria-label="Show password"
+                                            title="Show password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+
+                                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Input.ConfirmPassword" class="form-label fw-bold">
+                                    <i class="bi bi-shield-lock"></i> Confirm Password
+                                </label>
+
+                                <div class="input-group">
+                                    <input asp-for="Input.ConfirmPassword"
+                                           id="confirmPassword"
+                                           class="form-control"
+                                           autocomplete="new-password"
+                                           placeholder="Repeat password" />
+
+                                    <button type="button"
+                                            class="btn btn-outline-secondary password-toggle"
+                                            data-target="confirmPassword"
+                                            aria-label="Show password"
+                                            title="Show password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+
+                                <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border small mt-3">
+                            <i class="bi bi-info-circle"></i>
+                            Password must contain uppercase, lowercase, number and special character.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                            <i class="bi bi-person-plus"></i> Register
+                        </button>
+                    </form>
+
+                    <p class="text-center text-muted mt-4 mb-0">
+                        Already have an account?
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">
+                            Login
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.querySelectorAll(".password-toggle").forEach(button => {
+            button.addEventListener("click", () => {
+                const input = document.getElementById(button.dataset.target);
+                const icon = button.querySelector("i");
+                const showPassword = input.type === "password";
+
+                input.type = showPassword ? "text" : "password";
+                icon.className = showPassword ? "bi bi-eye-slash" : "bi bi-eye";
+                button.title = showPassword ? "Hide password" : "Show password";
+                button.setAttribute("aria-label", button.title);
+            });
+        });
+    </script>
+}
