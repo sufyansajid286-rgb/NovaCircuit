@@ -107,8 +107,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Review>(entity =>
         {
             entity.HasIndex(review => new { review.UserId, review.ProductId }).IsUnique();
-            entity.HasCheckConstraint("CK_Reviews_Rating", "[Rating] >= 1 AND [Rating] <= 5");
-
+            entity.ToTable(table =>
+                table.HasCheckConstraint(
+                    "CK_Reviews_Rating",
+                    "[Rating] >= 1 AND [Rating] <= 5"));
             entity.HasOne(review => review.User)
                 .WithMany()
                 .HasForeignKey(review => review.UserId)
