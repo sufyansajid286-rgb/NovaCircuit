@@ -1,0 +1,140 @@
+﻿@model NovaCircuit.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Sales Reports";
+
+    var maxProductRevenue = Model.TopProducts.Count == 0
+        ? 1
+        : Math.Max(Model.TopProducts.Max(product => product.Revenue), 1);
+
+    var maxStatusOrders = Model.OrderStatusReport.Count == 0
+        ? 1
+        : Math.Max(Model.OrderStatusReport.Max(report => report.OrderCount), 1);
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-dark mb-2">
+            <i class="bi bi-bar-chart"></i> Business Reports
+        </span>
+        <h1 class="fw-bold mb-1">Sales Reports</h1>
+        <p class="text-muted mb-0">
+            Product-wise sales, revenue, and order-status performance.
+        </p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="auth-card p-4 h-100">
+                <i class="bi bi-bag-check display-6 text-primary"></i>
+                <p class="text-muted mt-3 mb-1">Total Orders</p>
+                <h2 class="fw-bold mb-0">@Model.TotalOrders</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="auth-card p-4 h-100">
+                <i class="bi bi-cash-stack display-6 text-success"></i>
+                <p class="text-muted mt-3 mb-1">Total Sales Revenue</p>
+                <h2 class="fw-bold mb-0">Rs. @Model.TotalSales.ToString("N0")</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-7">
+            <div class="auth-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-4">
+                    <i class="bi bi-trophy text-warning"></i> Product-Wise Sales
+                </h2>
+
+                @if (Model.TopProducts.Count == 0)
+                {
+                    <p class="text-muted mb-0">
+                        Product sales will appear after customers place orders.
+                    </p>
+                }
+                else
+                {
+                    @foreach (var product in Model.TopProducts)
+                    {
+                        var width = Math.Round(
+                            product.Revenue / maxProductRevenue * 100);
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div>
+                                    <strong class="d-block">@product.ProductName</strong>
+                                    <span class="text-muted small">
+                                        @product.QuantitySold item(s) sold
+                                    </span>
+                                </div>
+
+                                <strong class="text-primary">
+                                    Rs. @product.Revenue.ToString("N0")
+                                </strong>
+                            </div>
+
+                            <div class="progress mt-2" style="height: 12px;">
+                                <div class="progress-bar bg-primary"
+                                     role="progressbar"
+                                     style="width: @width%"
+                                     aria-valuenow="@width"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="auth-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-4">
+                    <i class="bi bi-pie-chart"></i> Order Status Report
+                </h2>
+
+                @if (Model.OrderStatusReport.Count == 0)
+                {
+                    <p class="text-muted mb-0">
+                        Order status data will appear after orders are placed.
+                    </p>
+                }
+                else
+                {
+                    @foreach (var report in Model.OrderStatusReport)
+                    {
+                        var width = Math.Round(
+                            (decimal)report.OrderCount / maxStatusOrders * 100);
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between gap-3">
+                                <strong>@report.Status</strong>
+                                <span>
+                                    @report.OrderCount order(s)
+                                    <span class="text-muted">
+                                        · Rs. @report.TotalAmount.ToString("N0")
+                                    </span>
+                                </span>
+                            </div>
+
+                            <div class="progress mt-2" style="height: 12px;">
+                                <div class="progress-bar bg-success"
+                                     role="progressbar"
+                                     style="width: @width%"
+                                     aria-valuenow="@width"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,260 @@
+﻿@model NovaCircuit.ViewModels.AdminProductViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Add Product";
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-dark mb-2">
+            <i class="bi bi-box"></i> Product Management
+        </span>
+        <h1 class="fw-bold mb-1">@(isEdit ? "Edit Product" : "Add Product")</h1>
+        <p class="text-muted mb-0">
+            Enter product details, pricing, stock, category, and image.
+        </p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <form asp-controller="Admin"
+          asp-action="@(isEdit ? "EditProduct" : "CreateProduct")"
+          method="post"
+          enctype="multipart/form-data">
+        <input asp-for="Id" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"
+             role="alert"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="auth-card p-4 p-lg-5">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-info-circle text-primary"></i> Product Information
+                    </h2>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Sku" class="form-label fw-bold">
+                                <i class="bi bi-upc-scan"></i> SKU
+                            </label>
+                            <input asp-for="Sku"
+                                   class="form-control"
+                                   placeholder="NC-MOB-001" />
+                            <span asp-validation-for="Sku" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Product Name
+                            </label>
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Nova X15 Smartphone" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Brand" class="form-label fw-bold">
+                                <i class="bi bi-award"></i> Brand
+                            </label>
+                            <input asp-for="Brand"
+                                   class="form-control"
+                                   placeholder="Nova" />
+                            <span asp-validation-for="Brand" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label fw-bold">
+                                <i class="bi bi-grid"></i> Category
+                            </label>
+                            <select asp-for="CategoryId"
+                                    asp-items="Model.Categories"
+                                    class="form-select">
+                                <option value="">Select category</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="ShortDescription" class="form-label fw-bold">
+                                Short Description
+                            </label>
+                            <textarea asp-for="ShortDescription"
+                                      class="form-control"
+                                      rows="2"
+                                      placeholder="Brief product highlight shown on product cards"></textarea>
+                            <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                Full Description
+                            </label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="6"
+                                      placeholder="Detailed product features, specifications, warranty, and package contents"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-card p-4 p-lg-5 mt-4">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-cash-coin text-success"></i> Pricing and Inventory
+                    </h2>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Price" class="form-label fw-bold">
+                                Regular Price (Rs.)
+                            </label>
+                            <input asp-for="Price"
+                                   type="number"
+                                   min="1"
+                                   step="1"
+                                   class="form-control" />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="DiscountPrice" class="form-label fw-bold">
+                                Discount Price (Rs.)
+                            </label>
+                            <input asp-for="DiscountPrice"
+                                   type="number"
+                                   min="1"
+                                   step="1"
+                                   class="form-control"
+                                   placeholder="Optional" />
+                            <span asp-validation-for="DiscountPrice" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="StockQuantity" class="form-label fw-bold">
+                                <i class="bi bi-boxes"></i> Stock Quantity
+                            </label>
+                            <input asp-for="StockQuantity"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   class="form-control" />
+                            <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label fw-bold">
+                                    Product is active
+                                </label>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Inactive products are hidden from customers.
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsFeatured" class="form-check-input" />
+                                <label asp-for="IsFeatured" class="form-check-label fw-bold">
+                                    Featured product
+                                </label>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Featured products appear in the home page deals section.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="auth-card p-4">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-image text-primary"></i> Product Image
+                    </h2>
+
+                    <img id="productImagePreview"
+                         src="@(string.IsNullOrWhiteSpace(Model.ImageUrl)
+                             ? "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=80"
+                             : Model.ImageUrl)"
+                         alt="Product image preview"
+                         class="img-fluid rounded-4 mb-3"
+                         style="height: 260px; width: 100%; object-fit: cover;" />
+
+                    <label asp-for="ImageFile" class="form-label fw-bold">
+                        <i class="bi bi-upload"></i> Upload Image
+                    </label>
+                    <input asp-for="ImageFile"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-control"
+                           id="productImageFile" />
+                    <span asp-validation-for="ImageFile" class="text-danger small"></span>
+
+                    <p class="text-muted small mt-2">
+                        JPG, PNG, or WEBP. Maximum size: 5 MB.
+                    </p>
+
+                    <div class="text-center text-muted my-3">OR</div>
+
+                    <label asp-for="ImageUrl" class="form-label fw-bold">
+                        <i class="bi bi-link-45deg"></i> Image URL
+                    </label>
+                    <input asp-for="ImageUrl"
+                           class="form-control"
+                           id="productImageUrl"
+                           placeholder="https://example.com/product.jpg" />
+                    <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+
+                    <p class="text-muted small mt-2 mb-0">
+                        Uploaded image will be used if both options are provided.
+                    </p>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-save"></i>
+                        @(isEdit ? "Update Product" : "Create Product")
+                    </button>
+
+                    <a asp-controller="Admin"
+                       asp-action="Products"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Products
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const imageFile = document.getElementById("productImageFile");
+        const imageUrl = document.getElementById("productImageUrl");
+        const preview = document.getElementById("productImagePreview");
+
+        imageFile.addEventListener("change", () => {
+            const file = imageFile.files[0];
+
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+            }
+        });
+
+        imageUrl.addEventListener("input", () => {
+            if (imageUrl.value.trim()) {
+                preview.src = imageUrl.value.trim();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,133 @@
+﻿@model List<NovaCircuit.ViewModels.AdminCategoryViewModel>
+
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-dark mb-2">
+                <i class="bi bi-grid"></i> Catalog
+            </span>
+            <h1 class="fw-bold mb-1">Manage Categories</h1>
+            <p class="text-muted mb-0">
+                Create and organize electronics categories for the store.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="CreateCategory"
+           class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle"></i> Add Category
+        </a>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="auth-card p-4">
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-grid display-4 text-muted"></i>
+                <h2 class="h5 fw-bold mt-3">No categories found</h2>
+                <p class="text-muted">Add your first category to organize products.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Products</th>
+                            <th>Display Order</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(category.ImageUrl))
+                                        {
+                                            <img src="@category.ImageUrl"
+                                                 alt="@category.Name"
+                                                 class="rounded-4"
+                                                 style="width: 64px; height: 64px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <span class="rounded-4 bg-light border d-grid place-items-center"
+                                                  style="width: 64px; height: 64px;">
+                                                <i class="bi bi-grid fs-3 text-primary"></i>
+                                            </span>
+                                        }
+
+                                        <div>
+                                            <strong class="d-block">@category.Name</strong>
+                                            <span class="text-muted small">
+                                                @category.Description
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-primary">
+                                        @category.ProductCount product(s)
+                                    </span>
+                                </td>
+
+                                <td>@category.DisplayOrder</td>
+
+                                <td>
+                                    @if (category.IsActive)
+                                    {
+                                        <span class="badge text-bg-success">
+                                            <i class="bi bi-check-circle"></i> Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">
+                                            <i class="bi bi-pause-circle"></i> Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-controller="Admin"
+                                           asp-action="EditCategory"
+                                           asp-route-id="@category.Id"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Edit category">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <form asp-controller="Admin"
+                                              asp-action="DeleteCategory"
+                                              asp-route-id="@category.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this category?');">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Delete category">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

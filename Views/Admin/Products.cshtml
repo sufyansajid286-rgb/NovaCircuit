@@ -1,0 +1,181 @@
+﻿@model List<NovaCircuit.Models.Product>
+
+@{
+    ViewData["Title"] = "Manage Products";
+}
+
+<section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-dark mb-2">
+                <i class="bi bi-box"></i> Inventory
+            </span>
+            <h1 class="fw-bold mb-1">Manage Products</h1>
+            <p class="text-muted mb-0">
+                Add, update, deactivate, and monitor product stock.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="CreateProduct"
+           class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle"></i> Add Product
+        </a>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="auth-card p-4">
+        <form asp-controller="Admin"
+              asp-action="Products"
+              method="get"
+              class="row g-2 mb-4">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input name="search"
+                           value="@ViewData["Search"]"
+                           class="form-control"
+                           placeholder="Search by product name, SKU, brand, or category" />
+                </div>
+            </div>
+
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> Search Products
+                </button>
+            </div>
+        </form>
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-box display-4 text-muted"></i>
+                <h2 class="h5 fw-bold mt-3">No products found</h2>
+                <p class="text-muted">Try another search or add a new product.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@product.ImageUrl"
+                                             alt="@product.Name"
+                                             class="rounded-4"
+                                             style="width: 72px; height: 72px; object-fit: cover;" />
+
+                                        <div>
+                                            <strong class="d-block">@product.Name</strong>
+                                            <span class="text-muted small">
+                                                SKU: @product.Sku
+                                                @if (!string.IsNullOrWhiteSpace(product.Brand))
+                                                {
+                                                    <span>· @product.Brand</span>
+                                                }
+                                            </span>
+
+                                            @if (product.IsFeatured)
+                                            {
+                                                <span class="badge text-bg-warning d-inline-block mt-1">
+                                                    <i class="bi bi-star-fill"></i> Featured
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@product.Category.Name</td>
+
+                                <td>
+                                    <strong>Rs. @product.SellingPrice.ToString("N0")</strong>
+
+                                    @if (product.DiscountPrice.HasValue)
+                                    {
+                                        <span class="d-block text-muted text-decoration-line-through small">
+                                            Rs. @product.Price.ToString("N0")
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <span class="badge @(product.StockQuantity == 0
+                                          ? "text-bg-danger"
+                                          : product.StockQuantity <= 5
+                                            ? "text-bg-warning"
+                                            : "text-bg-success")">
+                                        @product.StockQuantity
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (product.IsActive)
+                                    {
+                                        <span class="badge text-bg-success">
+                                            <i class="bi bi-check-circle"></i> Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">
+                                            <i class="bi bi-pause-circle"></i> Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-controller="Shop"
+                                           asp-action="Details"
+                                           asp-route-slug="@product.Slug"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="View product">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        <a asp-controller="Admin"
+                                           asp-action="EditProduct"
+                                           asp-route-id="@product.Id"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Edit product">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <form asp-controller="Admin"
+                                              asp-action="DeleteProduct"
+                                              asp-route-id="@product.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Delete or deactivate this product?');">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Delete product">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

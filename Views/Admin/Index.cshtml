@@ -1,0 +1,221 @@
+﻿@model NovaCircuit.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-dark mb-2">
+            <i class="bi bi-shield-lock"></i> Admin Panel
+        </span>
+        <h1 class="fw-bold mb-1">Admin Dashboard</h1>
+        <p class="text-muted mb-0">
+            Manage products, categories, orders, customers, reviews, and sales reports.
+        </p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="auth-card p-4 h-100">
+                <i class="bi bi-people display-6 text-primary"></i>
+                <p class="text-muted mt-3 mb-1">Total Customers</p>
+                <h2 class="fw-bold mb-0">@Model.TotalCustomers</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="auth-card p-4 h-100">
+                <i class="bi bi-box display-6 text-primary"></i>
+                <p class="text-muted mt-3 mb-1">Total Products</p>
+                <h2 class="fw-bold mb-0">@Model.TotalProducts</h2>
+                <span class="text-muted small">@Model.TotalCategories categories</span>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="auth-card p-4 h-100">
+                <i class="bi bi-bag-check display-6 text-warning"></i>
+                <p class="text-muted mt-3 mb-1">Pending Orders</p>
+                <h2 class="fw-bold mb-0">@Model.PendingOrders</h2>
+                <span class="text-muted small">@Model.TotalOrders total orders</span>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="auth-card p-4 h-100">
+                <i class="bi bi-cash-stack display-6 text-success"></i>
+                <p class="text-muted mt-3 mb-1">Total Sales</p>
+                <h2 class="fw-bold mb-0">Rs. @Model.TotalSales.ToString("N0")</h2>
+                <span class="text-muted small">
+                    Today: Rs. @Model.TodaySales.ToString("N0")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-7">
+            <div class="auth-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-clock-history"></i> Recent Orders
+                    </h2>
+                    <a asp-controller="Admin" asp-action="Orders" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <p class="text-muted mb-0">No orders have been placed yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Orders"
+                                               asp-action="Details"
+                                               asp-route-id="@order.Id"
+                                               class="fw-bold text-decoration-none">
+                                                @order.OrderNumber
+                                            </a>
+                                            <span class="d-block text-muted small">
+                                                @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                            </span>
+                                        </td>
+                                        <td>@order.CustomerName</td>
+                                        <td>
+                                            <span class="badge text-bg-secondary">
+                                                @order.Status
+                                            </span>
+                                        </td>
+                                        <td class="text-end fw-bold">
+                                            Rs. @order.TotalAmount.ToString("N0")
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="auth-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="bi bi-exclamation-triangle text-warning"></i> Low Stock Products
+                </h2>
+
+                @if (Model.LowStockProducts.Count == 0)
+                {
+                    <div class="alert alert-success mb-0">
+                        <i class="bi bi-check-circle"></i>
+                        All products have healthy stock.
+                    </div>
+                }
+                else
+                {
+                    @foreach (var product in Model.LowStockProducts)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <strong class="d-block">@product.Name</strong>
+                                <span class="text-muted small">@product.Category.Name</span>
+                            </div>
+
+                            <span class="badge @(product.StockQuantity == 0 ? "text-bg-danger" : "text-bg-warning")">
+                                @product.StockQuantity left
+                            </span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="auth-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="bi bi-trophy text-warning"></i> Top Selling Products
+                </h2>
+
+                @if (Model.TopProducts.Count == 0)
+                {
+                    <p class="text-muted mb-0">Sales data will appear after orders are placed.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity Sold</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var product in Model.TopProducts)
+                                {
+                                    <tr>
+                                        <td>@product.ProductName</td>
+                                        <td>@product.QuantitySold</td>
+                                        <td class="text-end fw-bold">
+                                            Rs. @product.Revenue.ToString("N0")
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="auth-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="bi bi-pie-chart"></i> Order Status Report
+                </h2>
+
+                @if (Model.OrderStatusReport.Count == 0)
+                {
+                    <p class="text-muted mb-0">No order status data available.</p>
+                }
+                else
+                {
+                    @foreach (var report in Model.OrderStatusReport)
+                    {
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span>
+                                <i class="bi bi-info-circle"></i> @report.Status
+                            </span>
+                            <strong>
+                                @report.OrderCount order(s)
+                                <span class="text-muted fw-normal">
+                                    · Rs. @report.TotalAmount.ToString("N0")
+                                </span>
+                            </strong>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>

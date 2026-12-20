@@ -1,0 +1,130 @@
+﻿@model List<NovaCircuit.ViewModels.AdminCustomerViewModel>
+
+@{
+    ViewData["Title"] = "Manage Customers";
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-dark mb-2">
+            <i class="bi bi-people"></i> Customer Management
+        </span>
+        <h1 class="fw-bold mb-1">Manage Customers</h1>
+        <p class="text-muted mb-0">
+            View registered users, order activity, and account status.
+        </p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="auth-card p-4">
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-people display-4 text-muted"></i>
+                <h2 class="h5 fw-bold mt-3">No customers found</h2>
+                <p class="text-muted">Registered customers will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Joined</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th>Last Order</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var customer in Model)
+                        {
+                            var isLocked =
+                                customer.User.LockoutEnd.HasValue &&
+                                customer.User.LockoutEnd.Value > DateTimeOffset.UtcNow;
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="rounded-circle bg-primary text-white d-grid place-items-center fw-bold"
+                                              style="width: 48px; height: 48px;">
+                                            @(string.IsNullOrWhiteSpace(customer.User.FullName)
+                                                ? "U"
+                                                : customer.User.FullName[..1].ToUpperInvariant())
+                                        </span>
+
+                                        <div>
+                                            <strong class="d-block">@customer.User.FullName</strong>
+                                            <span class="text-muted small">@customer.User.Email</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(customer.User.PhoneNumber)
+                                        ? "Not provided"
+                                        : customer.User.PhoneNumber)
+                                </td>
+
+                                <td>
+                                    @customer.User.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-primary">
+                                        @customer.OrderCount
+                                    </span>
+                                </td>
+
+                                <td class="fw-bold">
+                                    Rs. @customer.TotalSpent.ToString("N0")
+                                </td>
+
+                                <td>
+                                    @(customer.LastOrderAt.HasValue
+                                        ? customer.LastOrderAt.Value.ToLocalTime().ToString("dd MMM yyyy")
+                                        : "No orders")
+                                </td>
+
+                                <td>
+                                    @if (isLocked)
+                                    {
+                                        <span class="badge text-bg-danger">
+                                            <i class="bi bi-lock"></i> Locked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-success">
+                                            <i class="bi bi-check-circle"></i> Active
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <form asp-controller="Admin"
+                                          asp-action="ToggleCustomerLock"
+                                          asp-route-id="@customer.User.Id"
+                                          method="post"
+                                          onsubmit="return confirm('@(isLocked ? "Unlock this customer account?" : "Lock this customer account?")');">
+                                        <button type="submit"
+                                                class="btn btn-sm @(isLocked ? "btn-outline-success" : "btn-outline-danger")">
+                                            <i class="bi @(isLocked ? "bi-unlock" : "bi-lock")"></i>
+                                            @(isLocked ? "Unlock" : "Lock")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

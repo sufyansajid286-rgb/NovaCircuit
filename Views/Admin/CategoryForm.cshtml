@@ -1,0 +1,143 @@
+﻿@model NovaCircuit.ViewModels.AdminCategoryViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Category" : "Add Category";
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-dark mb-2">
+            <i class="bi bi-grid"></i> Category Management
+        </span>
+        <h1 class="fw-bold mb-1">@(isEdit ? "Edit Category" : "Add Category")</h1>
+        <p class="text-muted mb-0">
+            Enter category details and choose where it appears in the store.
+        </p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <form asp-controller="Admin"
+          asp-action="@(isEdit ? "EditCategory" : "CreateCategory")"
+          method="post">
+        <input asp-for="Id" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"
+             role="alert"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="auth-card p-4 p-lg-5">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-info-circle text-primary"></i> Category Information
+                    </h2>
+
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Category Name
+                            </label>
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Smart Devices" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label asp-for="DisplayOrder" class="form-label fw-bold">
+                                <i class="bi bi-sort-numeric-down"></i> Display Order
+                            </label>
+                            <input asp-for="DisplayOrder"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   class="form-control" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                            <p class="text-muted small mt-1 mb-0">
+                                Lower numbers appear first.
+                            </p>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-bold">
+                                Description
+                            </label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Brief description of products in this category"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="ImageUrl" class="form-label fw-bold">
+                                <i class="bi bi-link-45deg"></i> Image URL
+                            </label>
+                            <input asp-for="ImageUrl"
+                                   class="form-control"
+                                   id="categoryImageUrl"
+                                   placeholder="https://example.com/category.jpg" />
+                            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mt-4">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label fw-bold">
+                            Category is active
+                        </label>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Inactive categories are hidden from customers.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="auth-card p-4">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-image text-primary"></i> Category Preview
+                    </h2>
+
+                    <img id="categoryImagePreview"
+                         src="@(string.IsNullOrWhiteSpace(Model.ImageUrl)
+                             ? "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=80"
+                             : Model.ImageUrl)"
+                         alt="Category image preview"
+                         class="img-fluid rounded-4"
+                         style="height: 260px; width: 100%; object-fit: cover;" />
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-save"></i>
+                        @(isEdit ? "Update Category" : "Create Category")
+                    </button>
+
+                    <a asp-controller="Admin"
+                       asp-action="Categories"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Categories
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const imageUrl = document.getElementById("categoryImageUrl");
+        const preview = document.getElementById("categoryImagePreview");
+
+        imageUrl.addEventListener("input", () => {
+            if (imageUrl.value.trim()) {
+                preview.src = imageUrl.value.trim();
+            }
+        });
+    </script>
+}
