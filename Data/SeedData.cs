@@ -16,13 +16,13 @@ public static class SeedData
         ["NC-TV-002"] = "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=800&h=600&q=80",
         ["NC-AUD-001"] = "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&h=600&q=80",
         ["NC-AUD-002"] = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&h=600&q=80",
-        ["NC-GAM-001"] = "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-GAM-001"] = "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&h=600&q=80",
         ["NC-GAM-002"] = "https://images.unsplash.com/photo-1599669454699-248893623440?auto=format&fit=crop&w=800&h=600&q=80",
-        ["NC-HOM-001"] = "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-HOM-001"] = "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=800&h=600&q=80",
         ["NC-HOM-002"] = "https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?auto=format&fit=crop&w=800&h=600&q=80",
         ["NC-SMT-001"] = "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=800&h=600&q=80",
-        ["NC-SMT-002"] = "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&h=600&q=80",
-        ["NC-ACC-001"] = "https://images.unsplash.com/photo-1587749091230-fb8a034d695f?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-SMT-002"] = "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&h=600&q=80",
+        ["NC-ACC-001"] = "https://images.unsplash.com/photo-1601524909162-ae8725290836?auto=format&fit=crop&w=800&h=600&q=80",
         ["NC-ACC-002"] = "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&h=600&q=80"
     };
 
