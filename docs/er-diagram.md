@@ -8,6 +8,7 @@ erDiagram
     APPLICATION_USER ||--o{ WISHLIST_ITEM : saves
     APPLICATION_USER ||--o{ ORDER : places
     APPLICATION_USER ||--o{ REVIEW : writes
+    APPLICATION_USER ||--o{ NOTIFICATION : receives
 
     CATEGORY ||--o{ PRODUCT : contains
 
@@ -142,6 +143,18 @@ erDiagram
         boolean IsApproved
         datetime CreatedAt
     }
+
+    NOTIFICATION {
+        int Id PK
+        string UserId FK
+        string Type
+        string Title
+        string Message
+        string LinkUrl
+        boolean IsRead
+        datetime CreatedAt
+        datetime ReadAt
+    }
 ```
 
 ## Relationship Summary
@@ -155,3 +168,5 @@ erDiagram
 - One order can contain multiple order items.
 - One order has one payment.
 - One product can receive multiple reviews.
+- One user can receive multiple notifications.
+

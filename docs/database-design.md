@@ -6,7 +6,8 @@ NovaCircuit uses Microsoft SQL Server with Entity Framework Core Code-First.
 The database is named `NovaCircuitDb`.
 
 The system stores customers, profiles, addresses, categories, products,
-carts, wishlist items, orders, order items, payments, and reviews.
+carts, wishlist items, orders, order items, payments, reviews, and
+notifications.
 
 ## Main Tables
 
@@ -26,6 +27,7 @@ carts, wishlist items, orders, order items, payments, and reviews.
 | OrderItems | Stores products included in each order |
 | Payments | Stores Cash on Delivery payment status |
 | Reviews | Stores customer ratings and comments |
+| Notifications | Stores admin and customer in-app notifications |
 
 ## Relationships
 
@@ -40,6 +42,7 @@ carts, wishlist items, orders, order items, payments, and reviews.
 - One order has one payment record.
 - One product can receive multiple reviews.
 - One user can write one review for a purchased product.
+- One user can receive multiple notifications.
 
 ## Primary Keys and Foreign Keys
 
@@ -54,6 +57,7 @@ carts, wishlist items, orders, order items, payments, and reviews.
 - `Payments.OrderId` is a foreign key to `Orders.Id`.
 - `Reviews.ProductId` is a foreign key to `Products.Id`.
 - `Reviews.UserId` is a foreign key to `AspNetUsers.Id`.
+- `Notifications.UserId` is a foreign key to `AspNetUsers.Id`.
 
 ## Unique Constraints
 
@@ -80,6 +84,9 @@ carts, wishlist items, orders, order items, payments, and reviews.
 - Reviews are allowed only after order delivery.
 - Reviews require admin approval before public display.
 - Cash on Delivery payment becomes Paid when the order is delivered.
+- Admins receive a notification when a customer places an order.
+- Customers receive a notification when their order status changes.
+- Notifications can be marked as read individually or all at once.
 
 ## Normalization
 
@@ -92,3 +99,5 @@ The database follows normalized design principles:
 - Order items store product name, SKU, image, and unit price snapshots
   so old orders remain correct even if product details change later.
 - Payment information is stored separately from order information.
+- Notification information is stored separately and linked to the
+  receiving user.
