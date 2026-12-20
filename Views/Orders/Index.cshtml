@@ -1,0 +1,128 @@
+﻿@model List<NovaCircuit.Models.Order>
+
+@using NovaCircuit.Models
+
+@{
+    ViewData["Title"] = "My Orders";
+
+    string StatusBadge(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "text-bg-warning",
+        OrderStatus.Confirmed => "text-bg-info",
+        OrderStatus.Processing => "text-bg-primary",
+        OrderStatus.Shipped => "text-bg-secondary",
+        OrderStatus.Delivered => "text-bg-success",
+        OrderStatus.Cancelled => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+
+    string StatusIcon(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "bi-hourglass-split",
+        OrderStatus.Confirmed => "bi-check-circle",
+        OrderStatus.Processing => "bi-gear",
+        OrderStatus.Shipped => "bi-truck",
+        OrderStatus.Delivered => "bi-box-seam",
+        OrderStatus.Cancelled => "bi-x-circle",
+        _ => "bi-info-circle"
+    };
+}
+
+<section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge text-bg-primary mb-2">
+                <i class="bi bi-box-seam"></i> Order History
+            </span>
+            <h1 class="fw-bold mb-1">My Orders</h1>
+            <p class="text-muted mb-0">
+                Track your NovaCircuit orders and delivery status.
+            </p>
+        </div>
+
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-shop"></i> Continue Shopping
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="auth-card p-5 text-center">
+            <i class="bi bi-box-seam display-3 text-primary"></i>
+            <h2 class="h4 fw-bold mt-3">No orders yet</h2>
+            <p class="text-muted">
+                Your placed orders will appear here with tracking status.
+            </p>
+            <a asp-controller="Shop" asp-action="Index" class="btn btn-primary btn-lg">
+                <i class="bi bi-bag"></i> Start Shopping
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var order in Model)
+            {
+                <div class="col-12">
+                    <div class="auth-card p-4">
+                        <div class="d-flex flex-wrap justify-content-between gap-3">
+                            <div>
+                                <h2 class="h5 fw-bold mb-1">
+                                    <i class="bi bi-receipt"></i> @order.OrderNumber
+                                </h2>
+                                <p class="text-muted mb-0">
+                                    Placed on @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                                </p>
+                            </div>
+
+                            <div class="text-md-end">
+                                <span class="badge @StatusBadge(order.Status) fs-6">
+                                    <i class="bi @StatusIcon(order.Status)"></i>
+                                    @order.Status
+                                </span>
+
+                                <p class="fw-bold text-primary fs-5 mt-2 mb-0">
+                                    Rs. @order.TotalAmount.ToString("N0")
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-7">
+                                <p class="mb-1">
+                                    <i class="bi bi-bag"></i>
+                                    <strong>@order.Items.Sum(item => item.Quantity) item(s)</strong>
+                                </p>
+
+                                <p class="text-muted mb-0">
+                                    @string.Join(", ", order.Items.Select(item => item.ProductName))
+                                </p>
+                            </div>
+
+                            <div class="col-md-3">
+                                <p class="mb-1">
+                                    <i class="bi bi-cash-coin text-success"></i>
+                                    Cash on Delivery
+                                </p>
+                                <p class="text-muted mb-0">
+                                    Payment: @(order.Payment?.Status.ToString() ?? "Pending")
+                                </p>
+                            </div>
+
+                            <div class="col-md-2 text-md-end">
+                                <a asp-controller="Orders"
+                                   asp-action="Details"
+                                   asp-route-id="@order.Id"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

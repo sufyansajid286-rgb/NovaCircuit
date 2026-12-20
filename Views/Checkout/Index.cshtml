@@ -1,0 +1,295 @@
+﻿@model NovaCircuit.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<section class="mt-4">
+    <div class="mb-4">
+        <span class="badge text-bg-warning mb-2">
+            <i class="bi bi-lightning-charge"></i>
+            @(Model.IsBuyNow ? "Buy Now Checkout" : "Cart Checkout")
+        </span>
+        <h1 class="fw-bold mb-1">Checkout</h1>
+        <p class="text-muted mb-0">
+            Confirm your delivery address and place your Cash on Delivery order.
+        </p>
+    </div>
+
+    <form asp-controller="Checkout" asp-action="PlaceOrder" method="post">
+        <input asp-for="IsBuyNow" type="hidden" />
+        <input asp-for="BuyNowProductId" type="hidden" />
+        <input asp-for="BuyNowQuantity" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"
+             role="alert"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="auth-card p-4 p-lg-5">
+                    <h2 class="h4 fw-bold mb-4">
+                        <i class="bi bi-geo-alt text-primary"></i> Delivery Address
+                    </h2>
+
+                    @if (Model.Addresses.Count > 0)
+                    {
+                        <div class="mb-4">
+                            <label asp-for="SelectedAddressId" class="form-label fw-bold">
+                                <i class="bi bi-bookmark"></i> Saved Address
+                            </label>
+
+                            <select asp-for="SelectedAddressId"
+                                    id="savedAddress"
+                                    class="form-select">
+                                <option value="">Use a new address</option>
+
+                                @foreach (var address in Model.Addresses)
+                                {
+                                    <option value="@address.Id"
+                                            data-full-name="@address.FullName"
+                                            data-phone="@address.Phone"
+                                            data-address-line1="@address.AddressLine1"
+                                            data-address-line2="@address.AddressLine2"
+                                            data-city="@address.City"
+                                            data-province="@address.Province"
+                                            data-postal-code="@address.PostalCode">
+                                        @address.FullName - @address.AddressLine1, @address.City
+                                        @(address.IsDefault ? "(Default)" : "")
+                                    </option>
+                                }
+                            </select>
+
+                            <p class="text-muted small mt-2 mb-0">
+                                Selecting a saved address will fill the form below.
+                            </p>
+                        </div>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label fw-bold">
+                                <i class="bi bi-person"></i> Full Name
+                            </label>
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   autocomplete="name"
+                                   placeholder="Enter full name" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-bold">
+                                <i class="bi bi-telephone"></i> Phone Number
+                            </label>
+                            <input asp-for="Phone"
+                                   class="form-control"
+                                   autocomplete="tel"
+                                   placeholder="03xx-xxxxxxx" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="AddressLine1" class="form-label fw-bold">
+                                <i class="bi bi-house"></i> Address
+                            </label>
+                            <input asp-for="AddressLine1"
+                                   class="form-control"
+                                   autocomplete="street-address"
+                                   placeholder="House, street, area" />
+                            <span asp-validation-for="AddressLine1" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="AddressLine2" class="form-label fw-bold">
+                                Address Line 2 <span class="text-muted">(Optional)</span>
+                            </label>
+                            <input asp-for="AddressLine2"
+                                   class="form-control"
+                                   placeholder="Apartment, landmark, nearby place" />
+                            <span asp-validation-for="AddressLine2" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label fw-bold">
+                                <i class="bi bi-building"></i> City
+                            </label>
+                            <input asp-for="City"
+                                   class="form-control"
+                                   autocomplete="address-level2"
+                                   placeholder="Lahore" />
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Province" class="form-label fw-bold">
+                                Province
+                            </label>
+                            <select asp-for="Province" class="form-select">
+                                <option value="">Select province</option>
+                                <option>Punjab</option>
+                                <option>Sindh</option>
+                                <option>Khyber Pakhtunkhwa</option>
+                                <option>Balochistan</option>
+                                <option>Gilgit-Baltistan</option>
+                                <option>Azad Jammu and Kashmir</option>
+                                <option>Islamabad Capital Territory</option>
+                            </select>
+                            <span asp-validation-for="Province" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="PostalCode" class="form-label fw-bold">
+                                Postal Code
+                            </label>
+                            <input asp-for="PostalCode"
+                                   class="form-control"
+                                   autocomplete="postal-code"
+                                   placeholder="54000" />
+                            <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Notes" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text"></i> Order Notes
+                                <span class="text-muted">(Optional)</span>
+                            </label>
+                            <textarea asp-for="Notes"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Delivery instructions, preferred time, etc."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mt-4">
+                        <input asp-for="SaveAddress" class="form-check-input" />
+                        <label asp-for="SaveAddress" class="form-check-label fw-bold">
+                            Save this address for future orders
+                        </label>
+                    </div>
+                </div>
+
+                <div class="auth-card p-4 p-lg-5 mt-4">
+                    <h2 class="h4 fw-bold mb-3">
+                        <i class="bi bi-wallet2 text-primary"></i> Payment Method
+                    </h2>
+
+                    <div class="border border-success rounded-4 p-4 bg-light">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="paymentMethod"
+                                   id="cashOnDelivery"
+                                   checked />
+
+                            <label class="form-check-label fw-bold" for="cashOnDelivery">
+                                <i class="bi bi-cash-coin text-success"></i>
+                                Cash on Delivery
+                            </label>
+
+                            <p class="text-muted mb-0 mt-2">
+                                Pay Rs. @Model.Total.ToString("N0") in cash when your order is delivered.
+                                No card details are stored.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="auth-card p-4">
+                    <h2 class="h5 fw-bold mb-4">
+                        <i class="bi bi-receipt"></i> Order Summary
+                    </h2>
+
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="d-flex gap-3 py-3 border-bottom">
+                            <img src="@item.Product.ImageUrl"
+                                 alt="@item.Product.Name"
+                                 class="rounded-4"
+                                 style="width: 82px; height: 82px; object-fit: cover;" />
+
+                            <div class="flex-grow-1">
+                                <strong class="d-block">@item.Product.Name</strong>
+                                <span class="text-muted small">
+                                    @item.Product.Category.Name
+                                </span>
+                                <span class="d-block text-muted small">
+                                    Rs. @item.UnitPrice.ToString("N0") × @item.Quantity
+                                </span>
+                            </div>
+
+                            <strong>
+                                Rs. @item.LineTotal.ToString("N0")
+                            </strong>
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between mt-4 mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <strong>Rs. @Model.Subtotal.ToString("N0")</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Delivery Fee</span>
+                        <strong>
+                            @(Model.DeliveryFee == 0
+                                ? "FREE"
+                                : $"Rs. {Model.DeliveryFee:N0}")
+                        </strong>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between fs-5 mb-4">
+                        <span class="fw-bold">Total Payable</span>
+                        <span class="fw-bold text-primary">
+                            Rs. @Model.Total.ToString("N0")
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">
+                        <i class="bi bi-bag-check"></i> Place Order
+                    </button>
+
+                    <a asp-controller="Shop"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="bi bi-shop"></i> Continue Shopping
+                    </a>
+
+                    <p class="text-muted small text-center mt-3 mb-0">
+                        <i class="bi bi-shield-check"></i>
+                        Your order will be confirmed by the admin.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const savedAddress = document.getElementById("savedAddress");
+
+        if (savedAddress) {
+            savedAddress.addEventListener("change", () => {
+                const option = savedAddress.selectedOptions[0];
+
+                if (!option || !option.value) return;
+
+                document.getElementById("FullName").value = option.dataset.fullName || "";
+                document.getElementById("Phone").value = option.dataset.phone || "";
+                document.getElementById("AddressLine1").value = option.dataset.addressLine1 || "";
+                document.getElementById("AddressLine2").value = option.dataset.addressLine2 || "";
+                document.getElementById("City").value = option.dataset.city || "";
+                document.getElementById("Province").value = option.dataset.province || "";
+                document.getElementById("PostalCode").value = option.dataset.postalCode || "";
+            });
+        }
+    </script>
+}
